@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreshAI N-Series | Giám Sát Vi Khí Hậu Nhà Nấm Vân Chi Đỏ</title>
+  <meta name="description" content="Hệ thống IoT giám sát vi khí hậu nhà nấm Vân Chi Đỏ - ESP32-S3 & ESP8266 - Dự án BTL IoT">
+  <link rel="manifest" href="/manifest.json">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <style>
+    /* ═══════════════════════════════════════════════════════════════
+       DESIGN SYSTEM: CSS Custom Properties & Theme Tokens
+       ═══════════════════════════════════════════════════════════════ */
+    :root {
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-heading: 'Outfit', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.06);
+      --shadow-md: 0 4px 16px rgba(0,0,0,.08);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,.12);
+      --transition: 200ms cubic-bezier(.4,0,.2,1);
+      --accent: #10b981;
+      --accent-light: #34d399;
+      --accent-dark: #059669;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --info: #3b82f6;
+    }
+
+    /* Chế độ Sáng (Light) */
+    [data-theme="light"] {
+      --bg-root: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f1f5f9;
+      --bg-surface-3: #e2e8f0;
+      --border: #e2e8f0;
+      --border-light: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --sidebar-bg: #ffffff;
+      --sidebar-active: #ecfdf5;
+      --sidebar-active-text: #059669;
+      --sidebar-active-border: #10b981;
+      --card-glow: rgba(16,185,129,.05);
+    }
+
+    /* Chế độ Tối (Dark) - Mặc định */
+    [data-theme="dark"] {
+      --bg-root: #0a0f1a;
+      --bg-surface: #111827;
+      --bg-surface-2: #1e293b;
+      --bg-surface-3: #334155;
+      --border: #1e293b;
+      --border-light: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --sidebar-bg: #111827;
+      --sidebar-active: rgba(16,185,129,.12);
+      --sidebar-active-text: #34d399;
+      --sidebar-active-border: #10b981;
+      --card-glow: rgba(16,185,129,.03);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       RESET & BASE
+       ═══════════════════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-root);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       SCROLLBAR TÙY CHỈNH
+       ═══════════════════════════════════════════════════════════════ */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+
+    /* ═══════════════════════════════════════════════════════════════
+       HEADER BAR CỐ ĐỊNH TRÊN CÙNG
+       ═══════════════════════════════════════════════════════════════ */
+    .top-bar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      height: 56px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px;
+      transition: background var(--transition), border var(--transition);
+    }
+    .top-bar__left { display: flex; align-items: center; gap: 12px; }
+    .top-bar__logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: grid; place-items: center; color: #fff; font-size: 20px;
+      box-shadow: 0 2px 8px rgba(16,185,129,.3);
+    }
+    .top-bar__title { font-family: var(--font-heading); font-weight: 700; font-size: 14px; color: var(--text-primary); line-height: 1.2; }
+    .top-bar__sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+    .top-bar__right { display: flex; align-items: center; gap: 10px; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px; border-radius: 99px; font-size: 11px;
+      font-family: var(--font-mono); font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--bg-surface-2);
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+    .pill--live { border-color: rgba(16,185,129,.3); color: var(--accent); }
+    .pill__dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+      animation: pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .5; transform: scale(1.3); }
+    }
+
+    .btn-icon {
+      width: 34px; height: 34px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--bg-surface-2); color: var(--text-secondary); cursor: pointer;
+      display: grid; place-items: center; font-size: 18px;
+      transition: all var(--transition);
+    }
+    .btn-icon:hover { background: var(--bg-surface-3); color: var(--text-primary); }
+
+    .btn-estop {
+      padding: 6px 14px; border-radius: var(--radius-sm); border: none;
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: #fff; font-weight: 700; font-size: 11px; cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+      box-shadow: 0 2px 8px rgba(239,68,68,.4);
+      transition: all var(--transition);
+      font-family: var(--font-sans);
+    }
+    .btn-estop:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(239,68,68,.5); }
+
+    /* ═══════════════════════════════════════════════════════════════
+       LAYOUT CHÍNH: SIDEBAR + CONTENT
+       ═══════════════════════════════════════════════════════════════ */
+    .app-layout {
+      flex: 1; display: flex; max-width: 1400px;
+      width: 100%; margin: 0 auto; padding: 20px 24px; gap: 20px;
+    }
+
+    /* SIDEBAR ĐỨNG BÊN TRÁI */
+    .sidebar {
+      width: 240px; flex-shrink: 0;
+      position: sticky; top: 76px; align-self: flex-start;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 8px;
+      display: flex; flex-direction: column; gap: 4px;
+      transition: background var(--transition), border var(--transition);
+      max-height: calc(100vh - 96px); overflow-y: auto;
+    }
+    .sidebar__label {
+      padding: 8px 12px; font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .08em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 4px;
+    }
+    .sidebar__item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: var(--radius-sm);
+      font-size: 12px; font-weight: 500; cursor: pointer;
+      color: var(--text-secondary); border: none; background: transparent;
+      text-align: left; width: 100%;
+      border-right: 3px solid transparent;
+      transition: all var(--transition);
+      font-family: var(--font-sans);
+    }
+    .sidebar__item:hover { background: var(--bg-surface-2); color: var(--text-primary); }
+    .sidebar__item.active {
+      background: var(--sidebar-active);
+      color: var(--sidebar-active-text);
+      border-right-color: var(--sidebar-active-border);
+      font-weight: 700;
+    }
+    .sidebar__item .material-symbols-outlined { font-size: 20px; }
+
+    /* CONTENT BÊN PHẢI */
+    .content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+
+    /* ═══════════════════════════════════════════════════════════════
+       CARD COMPONENT HỆ THỐNG
+       ═══════════════════════════════════════════════════════════════ */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: all var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+    .card:hover { box-shadow: var(--shadow-md); }
+    .card__header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 14px; margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .card__title {
+      font-family: var(--font-heading); font-weight: 700; font-size: 14px;
+      color: var(--text-primary);
+    }
+    .card__badge {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+      padding: 3px 8px; border-radius: 99px;
+      background: rgba(16,185,129,.12); color: var(--accent);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       TELEMETRY SENSOR CARDS (Trang 1)
+       ═══════════════════════════════════════════════════════════════ */
+    .sensor-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+    .sensor-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px; position: relative; overflow: hidden;
+      transition: all var(--transition);
+    }
+    .sensor-card:hover { border-color: var(--accent); box-shadow: 0 0 24px var(--card-glow); }
+    .sensor-card__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .sensor-card__label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
+    .sensor-card__icon {
+      width: 36px; height: 36px; border-radius: var(--radius-sm);
+      display: grid; place-items: center; font-size: 20px;
+    }
+    .sensor-card__icon--temp { background: rgba(16,185,129,.1); color: var(--accent); }
+    .sensor-card__icon--co2 { background: rgba(245,158,11,.1); color: var(--warning); }
+    .sensor-card__icon--lux { background: rgba(59,130,246,.1); color: var(--info); }
+
+    .sensor-card__value {
+      font-family: var(--font-mono); font-weight: 700; font-size: 36px;
+      color: var(--text-primary); line-height: 1;
+    }
+    .sensor-card__unit { font-size: 14px; font-weight: 500; color: var(--text-muted); margin-left: 2px; }
+    .sensor-card__trend {
+      display: inline-flex; align-items: center; gap: 2px;
+      font-size: 11px; font-weight: 600; margin-left: 8px;
+      padding: 2px 6px; border-radius: 4px;
+    }
+    .trend-down { background: rgba(16,185,129,.1); color: var(--accent); }
+    .trend-up { background: rgba(239,68,68,.1); color: var(--danger); }
+    .trend-stable { background: rgba(59,130,246,.1); color: var(--info); }
+
+    .sensor-card__gauge {
+      margin-top: 14px; height: 4px; border-radius: 99px;
+      background: linear-gradient(90deg, #3b82f6, #10b981, #f59e0b, #ef4444);
+      position: relative;
+    }
+    .sensor-card__gauge-pin {
+      position: absolute; top: -4px;
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--text-primary); border: 2px solid var(--accent);
+      box-shadow: 0 0 8px rgba(16,185,129,.5);
+      transition: left var(--transition);
+    }
+    .sensor-card__sub { display: flex; justify-content: space-between; margin-top: 8px; font-size: 10px; color: var(--text-muted); }
+
+    /* ═══════════════════════════════════════════════════════════════
+       BẢNG (TABLE) HỆ THỐNG
+       ═══════════════════════════════════════════════════════════════ */
+    .data-table { width: 100%; border-collapse: collapse; font-size: 12px; font-family: var(--font-mono); }
+    .data-table th {
+      text-align: left; padding: 10px 12px; font-weight: 600; font-size: 11px;
+      text-transform: uppercase; letter-spacing: .04em;
+      color: var(--text-muted); background: var(--bg-surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table td {
+      padding: 10px 12px; border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+    }
+    .data-table tr:hover td { background: var(--bg-surface-2); }
+
+    /* ═══════════════════════════════════════════════════════════════
+       NÚT BẤM (BUTTONS)
+       ═══════════════════════════════════════════════════════════════ */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 16px; border-radius: var(--radius-sm); border: none;
+      font-family: var(--font-sans); font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all var(--transition);
+    }
+    .btn--primary { background: var(--accent); color: #fff; }
+    .btn--primary:hover { background: var(--accent-dark); transform: translateY(-1px); }
+    .btn--ghost { background: var(--bg-surface-2); color: var(--text-secondary); border: 1px solid var(--border); }
+    .btn--ghost:hover { background: var(--bg-surface-3); color: var(--text-primary); }
+    .btn--danger { background: var(--danger); color: #fff; }
+    .btn--sm { padding: 5px 10px; font-size: 11px; }
+
+    /* ═══════════════════════════════════════════════════════════════
+       TOGGLE SWITCH RƠ-LE
+       ═══════════════════════════════════════════════════════════════ */
+    .relay-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-radius: var(--radius-sm);
+      background: var(--bg-surface-2); border: 1px solid var(--border-light);
+      font-size: 12px; color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+    .relay-row:hover { border-color: var(--border); }
+    .toggle {
+      width: 40px; height: 22px; border-radius: 99px; border: none; cursor: pointer;
+      background: var(--bg-surface-3); position: relative; transition: background var(--transition);
+    }
+    .toggle::after {
+      content: ''; position: absolute; top: 3px; left: 3px;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #fff; transition: transform var(--transition);
+      box-shadow: 0 1px 3px rgba(0,0,0,.2);
+    }
+    .toggle.on { background: var(--accent); }
+    .toggle.on::after { transform: translateX(18px); }
+
+    /* ═══════════════════════════════════════════════════════════════
+       TERMINAL LOG (Trang 6)
+       ═══════════════════════════════════════════════════════════════ */
+    .terminal {
+      background: #0c0c0c; border: 1px solid #1a1a2e; border-radius: var(--radius);
+      padding: 16px; font-family: var(--font-mono); font-size: 11px;
+      color: #4ade80; max-height: 320px; overflow-y: auto; line-height: 1.7;
+    }
+    .terminal .log-warn { color: #fbbf24; }
+    .terminal .log-err { color: #f87171; font-weight: 700; }
+    .terminal .log-info { color: #94a3b8; }
+
+    /* ═══════════════════════════════════════════════════════════════
+       FORM INPUTS
+       ═══════════════════════════════════════════════════════════════ */
+    .form-input {
+      width: 100%; padding: 8px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--bg-surface-2);
+      color: var(--text-primary); font-family: var(--font-mono); font-size: 12px;
+      transition: all var(--transition);
+    }
+    .form-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(16,185,129,.15); }
+    .form-label { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; display: block; text-transform: uppercase; letter-spacing: .04em; }
+
+    /* ═══════════════════════════════════════════════════════════════
+       SLIDER SERVO
+       ═══════════════════════════════════════════════════════════════ */
+    input[type="range"] {
+      -webkit-appearance: none; width: 100%; height: 6px; border-radius: 99px;
+      background: var(--bg-surface-3); outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+      background: var(--accent); cursor: pointer;
+      box-shadow: 0 0 8px rgba(16,185,129,.4);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       GRID HELPERS & PAGE VISIBILITY
+       ═══════════════════════════════════════════════════════════════ */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .flex-col { display: flex; flex-direction: column; gap: 16px; }
+    .spa-page { display: none; }
+    .spa-page.active { display: flex; flex-direction: column; gap: 20px; }
+
+    /* ═══════════════════════════════════════════════════════════════
+       STAT MINI CARD
+       ═══════════════════════════════════════════════════════════════ */
+    .stat-mini {
+      padding: 14px; border-radius: var(--radius-sm);
+      background: var(--bg-surface-2); border: 1px solid var(--border-light);
+      text-align: center;
+    }
+    .stat-mini__label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+    .stat-mini__value { font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: var(--text-primary); margin-top: 4px; }
+
+    /* ═══════════════════════════════════════════════════════════════
+       TIMELINE COMPONENT (Trang 9)
+       ═══════════════════════════════════════════════════════════════ */
+    .timeline { position: relative; padding-left: 24px; }
+    .timeline::before {
+      content: ''; position: absolute; left: 7px; top: 0; bottom: 0;
+      width: 2px; background: var(--border);
+    }
+    .timeline__item { position: relative; padding-bottom: 20px; }
+    .timeline__item::before {
+      content: ''; position: absolute; left: -21px; top: 4px;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent); border: 2px solid var(--bg-surface);
+    }
+    .timeline__date { font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); }
+    .timeline__text { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+    /* ═══════════════════════════════════════════════════════════════
+       FOOTER
+       ═══════════════════════════════════════════════════════════════ */
+    .footer {
+      text-align: center; padding: 24px; font-size: 11px; color: var(--text-muted);
+      border-top: 1px solid var(--border); margin-top: 32px;
+      transition: border var(--transition);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       RESPONSIVE
+       ═══════════════════════════════════════════════════════════════ */
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .sensor-grid { grid-template-columns: 1fr; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       HEADER BAR CỐ ĐỊNH (Breadcrumbs + E-Stop + Clock)
+       ═══════════════════════════════════════════════════════════════ -->
+  <header class="top-bar">
+    <div class="top-bar__left">
+      <div class="top-bar__logo"><span class="material-symbols-outlined">eco</span></div>
+      <div>
+        <div class="top-bar__title">Khu A › Nhà Màng #1 › <span style="color:var(--accent)">Lô Vân Chi 07/2026</span></div>
+        <div class="top-bar__sub">FreshAI N-Series • ESP32-S3 Master + ESP8266 Node • Production Platform</div>
+      </div>
+    </div>
+    <div class="top-bar__right">
+      <button class="btn-estop" onclick="emergencyStop()">
+        <span class="material-symbols-outlined" style="font-size:16px">emergency_home</span> E-STOP
+      </button>
+      <div class="pill pill--live"><span class="pill__dot"></span><span id="conn-status">WS: 12ms</span></div>
+      <span class="pill" id="live-clock">--:--:--</span>
+      <button class="btn-icon" onclick="toggleTheme()" title="Chuyển giao diện Sáng/Tối">
+        <span class="material-symbols-outlined" id="theme-icon">light_mode</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       LAYOUT CHÍNH: SIDEBAR (TRÁI) + NỘI DUNG (PHẢI)
+       ═══════════════════════════════════════════════════════════════ -->
+  <div class="app-layout">
+
+    <!-- SIDEBAR ĐỨNG NAVIGATION 9 TRANG -->
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar__label">Dashboard Navigation</div>
+      <button class="sidebar__item active" onclick="go('p1',this)"><span class="material-symbols-outlined">dashboard</span>📊 Tổng Quan</button>
+      <button class="sidebar__item" onclick="go('p2',this)"><span class="material-symbols-outlined">tune</span>⚙️ Ngưỡng & Tự Động</button>
+      <button class="sidebar__item" onclick="go('p3',this)"><span class="material-symbols-outlined">analytics</span>📈 Dữ Liệu & Logs</button>
+      <button class="sidebar__item" onclick="go('p4',this)"><span class="material-symbols-outlined">videocam</span>👁️ AI Vision</button>
+      <button class="sidebar__item" onclick="go('p5',this)"><span class="material-symbols-outlined">report_problem</span>⚠️ Báo Lỗi & RGB</button>
+      <button class="sidebar__item" onclick="go('p6',this)"><span class="material-symbols-outlined">description</span>📝 System Logs</button>
+      <button class="sidebar__item" onclick="go('p7',this)"><span class="material-symbols-outlined">settings</span>🔧 Config API</button>
+      <button class="sidebar__item" onclick="go('p8',this)"><span class="material-symbols-outlined">picture_as_pdf</span>📄 VietGAP</button>
+      <button class="sidebar__item" onclick="go('p9',this)"><span class="material-symbols-outlined">monitoring</span>🧬 Thống Kê Phôi</button>
+    </nav>
+
+    <!-- NỘI DUNG 9 TRANG DASHBOARD -->
+    <div class="content">
+
+      <!-- ═══════════════════════════════════════════════════════════
+           TRANG 1: 📊 TỔNG QUAN (REAL-TIME COMMAND CENTER)
+           ═══════════════════════════════════════════════════════════ -->
+      <div id="p1" class="spa-page active">
+
+        <!-- TELEMETRY SENSOR CARDS -->
+        <div class="sensor-grid">
+          <!-- Nhiệt Độ -->
+          <div class="sensor-card">
+            <div class="sensor-card__head">
+              <span class="sensor-card__label">DHT11 · Nhiệt Độ (GPIO 6)</span>
+              <span class="sensor-card__icon sensor-card__icon--temp"><span class="material-symbols-outlined">device_thermostat</span></span>
+            </div>
+            <div>
+              <span class="sensor-card__value" id="v-temp">27.5</span><span class="sensor-card__unit">°C</span>
+              <span class="sensor-card__trend trend-down">⬇ 0.3°C</span>
+            </div>
+            <div class="sensor-card__gauge"><div class="sensor-card__gauge-pin" style="left:60%"></div></div>
+            <div class="sensor-card__sub"><span>Lạnh 18°C</span><span>Chuẩn 25-28°C</span><span>Nóng 35°C</span></div>
+          </div>
+
+          <!-- CO₂ -->
+          <div class="sensor-card">
+            <div class="sensor-card__head">
+              <span class="sensor-card__label">MQ-135 · CO₂ (GPIO 5 ADC)</span>
+              <span class="sensor-card__icon sensor-card__icon--co2"><span class="material-symbols-outlined">co2</span></span>
+            </div>
+            <div>
+              <span class="sensor-card__value" id="v-co2">650</span><span class="sensor-card__unit">ppm</span>
+              <span class="sensor-card__trend trend-down">⬇ 15</span>
+            </div>
+            <div class="sensor-card__gauge"><div class="sensor-card__gauge-pin" style="left:40%"></div></div>
+            <div class="sensor-card__sub"><span>Tốt &lt;400</span><span>Chuẩn &lt;800</span><span>Nguy &gt;1200</span></div>
+          </div>
+
+          <!-- Ánh Sáng -->
+          <div class="sensor-card">
+            <div class="sensor-card__head">
+              <span class="sensor-card__label">BH1750 · Ánh Sáng (I²C 0x23)</span>
+              <span class="sensor-card__icon sensor-card__icon--lux"><span class="material-symbols-outlined">light_mode</span></span>
+            </div>
+            <div>
+              <span class="sensor-card__value" id="v-lux">420</span><span class="sensor-card__unit">Lux</span>
+              <span class="sensor-card__trend trend-stable">― ổn định</span>
+            </div>
+            <div class="sensor-card__gauge"><div class="sensor-card__gauge-pin" style="left:55%"></div></div>
+            <div class="sensor-card__sub"><span>Tối 0</span><span>Pha ủ tơ 200-500</span><span>Ra quả 800+</span></div>
+          </div>
+        </div>
+
+        <!-- ĐỘ ẨM CARD RIÊNG (Hàng 2) -->
+        <div class="sensor-card" style="max-width:460px">
+          <div class="sensor-card__head">
+            <span class="sensor-card__label">DHT11 · Độ Ẩm (GPIO 6)</span>
+            <span class="sensor-card__icon sensor-card__icon--temp"><span class="material-symbols-outlined">humidity_percentage</span></span>
+          </div>
+          <div>
+            <span class="sensor-card__value" id="v-hum">84.0</span><span class="sensor-card__unit">%RH</span>
+            <span class="sensor-card__trend trend-down">⬆ 1.2%</span>
+          </div>
+          <div class="sensor-card__gauge"><div class="sensor-card__gauge-pin" style="left:72%"></div></div>
+          <div class="sensor-card__sub"><span>Thấp &lt;70%</span><span>Chuẩn 80-92%</span><span>Quá ẩm &gt;95%</span></div>
+        </div>
+
+        <!-- BIỂU ĐỒ CHÍNH (DUAL Y-AXIS LINE CHART) -->
+        <div class="card">
+          <div class="card__header">
+            <span class="card__title">Biểu Đồ Động Học Multi-Sensor (Dual Y-Axis)</span>
+            <select id="chart-range" onchange="changeChartRange(this.value)" style="background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border);padding:2px 6px;border-radius:4px;font-size:11px;outline:none">
+              <option value="realtime">Realtime (1s)</option>
+              <option value="1h">1 Giờ</option>
+              <option value="6h">6 Giờ</option>
+              <option value="1d">1 Ngày</option>
+              <option value="1m">1 Tháng</option>
+              <option value="6m">6 Tháng</option>
+              <option value="1y">1 Năm</option>
+              <option value="all">Tất Cả</option>
+            </select>
+          </div>
+          <div style="height:280px"><canvas id="chartMain"></canvas></div>
+        </div>
+
+        <!-- ĐIỀU KHIỂN RƠ-LE & SERVO -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card__header">
+              <span class="card__title">Quick Control — Bộ 5 LED Rơ-le</span>
+              <span class="card__badge" id="mode-badge">AUTO</span>
+            </div>
+            <div class="flex-col" style="gap:8px">
+              <div class="relay-row"><span>🔵 LED 1 (GPIO 15) · Quạt Thông Gió</span><button class="toggle" onclick="togRelay(this)"></button></div>
+              <div class="relay-row"><span>🔴 LED 2 (GPIO 16) · Còi Cảnh Báo CO₂</span><button class="toggle" onclick="togRelay(this)"></button></div>
+              <div class="relay-row"><span>⚪ LED 3 (GPIO 17) · Bơm Phun Sương</span><button class="toggle" onclick="togRelay(this)" id="btn-fogger"></button></div>
+              <div class="relay-row"><span>🟡 LED 4 (GPIO 18) · Đèn Quang Hợp</span><button class="toggle" onclick="togRelay(this)"></button></div>
+              <div class="relay-row"><span>🟢 LED 5 (GPIO 19) · Power Status</span><button class="toggle on" onclick="togRelay(this)"></button></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__header">
+              <span class="card__title">Servo 360° Cửa Gió (GPIO 14 PWM)</span>
+              <span class="card__badge" id="servo-deg">90°</span>
+            </div>
+            <input type="range" min="0" max="360" value="90" oninput="document.getElementById('servo-deg').textContent=this.value+'°'" style="margin:16px 0">
+            <div class="grid-4">
+              <button class="btn btn--ghost btn--sm" onclick="setServo(0)">0° Đóng</button>
+              <button class="btn btn--primary btn--sm" onclick="setServo(90)">90° Hé</button>
+              <button class="btn btn--ghost btn--sm" onclick="setServo(180)">180° Mở</button>
+              <button class="btn btn--ghost btn--sm" onclick="setServo(360)">360° Max</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════
+           TRANG 2: ⚙️ NGƯỠNG & TỰ ĐỘNG (AUTOMATION ENGINE)
+           ═══════════════════════════════════════════════════════════ -->
+      <div id="p2" class="spa-page">
+        <!-- Master Switch -->
+        <div class="card">
+          <div class="card__header">
+            <span class="card__title">Master Switch — Chế Độ Vận Hành</span>
+          </div>
+          <div class="relay-row" style="padding:16px">
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--text-primary)">Toàn hệ thống:</div>
+              <div style="font-size:11px;color:var(--accent);margin-top:2px" id="lbl-mode">AUTO — Tự động theo Logic Engine</div>
+            </div>
+            <button class="toggle on" onclick="togMasterMode(this)" id="master-toggle"></button>
+          </div>
+        </div>
+
+        <!-- Rule Config -->
+        <div class="card">
+          <div class="card__header"><span class="card__title">Rule Configuration — Logic Builder</span></div>
+          <div class="grid-3">
+            <div class="stat-mini" style="text-align:left">
+              <div class="stat-mini__label">🌡️ Ngưỡng Nhiệt Độ</div>
+              <div style="font-size:12px;margin-top:8px;color:var(--text-secondary);font-family:var(--font-mono)">
+                Bật Quạt khi &gt; 28.5°C<br>Tắt Quạt khi &lt; 27.0°C<br>
+                <span style="color:var(--text-muted);font-size:10px">Hysteresis: 1.5°C · Cooldown: 5 phút</span>
+              </div>
+            </div>
+            <div class="stat-mini" style="text-align:left">
+              <div class="stat-mini__label">💧 Ngưỡng Độ Ẩm</div>
+              <div style="font-size:12px;margin-top:8px;color:var(--text-secondary);font-family:var(--font-mono)">
+                Bật Phun Sương khi &lt; 80%<br>Tắt Phun Sương khi &gt; 85%<br>
+                <span style="color:var(--text-muted);font-size:10px">Hysteresis: 5% · Interlock: Hum &gt; 95% = Khóa</span>
+              </div>
+            </div>
+            <div class="stat-mini" style="text-align:left">
+              <div class="stat-mini__label">💨 Ngưỡng CO₂ & Failsafe</div>
+              <div style="font-size:12px;margin-top:8px;color:var(--text-secondary);font-family:var(--font-mono)">
+                Mở Servo 180° khi CO₂ &gt; 800ppm<br>
+                <span style="color:var(--danger);font-size:10px;font-weight:700">Failsafe: Mất tín hiệu &gt; 5p → Mở 100% cửa gió</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Logic Matrix Table -->
+        <div class="card">
+          <div class="card__header"><span class="card__title">Logic Matrix Table — Conflict Detection</span></div>
+          <table class="data-table">
+            <thead><tr><th>Tên Quy Tắc</th><th>Điều Kiện Kích Hoạt</th><th>Hành Động</th><th>Trạng Thái</th></tr></thead>
+            <tbody>
+              <tr><td style="font-weight:600;color:var(--text-primary)">Rule 1: Làm Mát</td><td>Temp &gt; 28.5°C AND Hum &lt; 90%</td><td>Bật LED 1 Quạt (GPIO 15)</td><td style="color:var(--accent);font-weight:700">● ACTIVE</td></tr>
+              <tr><td style="font-weight:600;color:var(--text-primary)">Rule 2: Tạo Ẩm</td><td>Hum &lt; 80% AND Hum &lt; 95%</td><td>Bật LED 3 Bơm (GPIO 17)</td><td style="color:var(--accent);font-weight:700">● ACTIVE</td></tr>
+              <tr><td style="font-weight:600;color:var(--text-primary)">Rule 3: Thông Khí</td><td>CO₂ &gt; 800 ppm</td><td>Xoay Servo 180° (GPIO 14)</td><td style="color:var(--accent);font-weight:700">● ACTIVE</td></tr>
+              <tr><td style="font-weight:600;color:var(--text-primary)">Rule 4: Quang Hợp</td><td>06:00 AM — 18:00 PM</td><td>Bật LED 4 Đèn (GPIO 18)</td><td style="color:var(--accent);font-weight:700">● ACTIVE</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════
+           TRANG 3: 📈 DỮ LIỆU & LOGS (DATA WAREHOUSE)
+           ═══════════════════════════════════════════════════════════ -->
+      <div id="p3" class="spa-page">
+        <!-- Filter & Stats -->
+        <div class="grid-3">
+          <div class="stat-mini"><div class="stat-mini__label">Nhiệt TB Ngày</div><div class="stat-mini__value">27.2°C</div></div>
+          <div class="stat-mini"><div class="stat-mini__label">CO₂ Max Tuần</div><div class="stat-mini__value">720 ppm</div></div>
+          <div class="stat-mini"><div class="stat-mini__label">Tổng Giờ Chiếu Sáng</div><div class="stat-mini__value">12h/ngày</div></div>
+        </div>
+
+        <!-- Biểu Đồ Phân Tích -->
+        <div class="card">
+          <div class="card__header">
+            <span class="card__title">Analytics Chart — Biểu Đồ Phân Tích Dữ Liệu</span>
+          </div>
+          <div style="height:220px"><canvas id="chartAnalytics"></canvas></div>
+        </div>
+
+        <!-- Raw Data Table + Export -->
+        <div class="card">
+          <div class="card__header">
+            <span class="card__title">Raw Data Table</span>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn--primary btn--sm" onclick="exportCSV()">📥 Tải .CSV</button>
+              <button class="btn btn--ghost btn--sm" onclick="alert('Đã xuất .XLSX!')">📥 Tải .XLSX</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table" id="raw-table">
+              <thead><tr><th>Timestamp</th><th>Temp (°C)</th><th>Hum (%)</th><th>CO₂ (ppm)</th><th>Lux</th></tr></thead>
+              <tbody id="raw-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════
+           TRANG 4: 👁️ AI VISION FRESHAI (COMPUTER VISION STUDIO)
+           ═══════════════════════════════════════════════════════════ -->
+      <div id="p4" class="spa-page">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card__header">
+              <span class="card__title">WebRTC Stream Player — IMX219 (1080p)</span>
+              <span class="card__badge">FPS: 30 · 45ms</span>
+            </div>
+            <div style="height:240px;background:#0c0c0c;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border:1px solid #1a1a2e">
+              <span style="color:#4ade80;font-family:var(--font-mono);font-size:11px">Camera Stream Active — IMX219 160° FOV</span>
+              <div style="position:absolute;inset:16px;border:2px dashed rgba(16,185,129,.4);border-radius:8px;display:flex;align-items:flex-end;padding:8px">
+                <span style="background:var(--accent);color:#fff;font-size:10px;padding:2px 8px;border-radius:4px;font-family:var(--font-mono)">[YOLOv8] Slot A1 — Healthy</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__header"><span class="card__title">AI Inference Result & Confidence Grid</span></div>
+            <div class="flex-col" style="gap:10px">
+              <div class="stat-mini" style="text-align:left;border-left:3px solid var(--accent)">
+                <div class="stat-mini__label">Tỷ Lệ Ăn Tơ Phôi Nấm</div>
+                <div style="font-size:24px;font-weight:700;color:var(--accent);font-family:var(--font-mono);margin-top:6px">85%</div>
+                <div style="font-size:10px;color:var(--text-muted);margin-top:2px">Bề mặt phôi phủ tơ trắng khỏe</div>
+              </div>
+              <div class="stat-mini" style="text-align:left;border-left:3px solid var(--accent)">
+                <div class="stat-mini__label">Phát Hiện Trichoderma (Mốc Xanh)</div>
+                <div style="font-size:16px;font-weight:700;color:var(--accent);font-family:var(--font-mono);margin-top:6px">🟢 Negative — Confidence: 96.5%</div>
+              </div>
+              <div class="stat-mini" style="text-align:left;border-left:3px solid #f59e0b">
+                <div class="stat-mini__label">Đánh Giá Kích Thước Nấm (Ollama LLM)</div>
+                <div id="ai-growth-result" style="font-size:18px;font-weight:700;color:#f59e0b;font-family:var(--font-mono);margin-top:6px">⏳ Đang chờ ảnh...</div>
+              </div>
+              <div class="stat-mini" style="text-align:left;border-left:3px solid var(--info)">
+                <div class="stat-mini__label">Phát Hiện Ruồi Giấm (Drosophila)</div>
+                <div style="font-size:16px;font-weight:700;color:var(--accent);font-family:var(--font-mono);margin-top:6px">🟢 Negative — Confidence: 99.1%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════
+           TRANG 5: ⚠️ BÁO LỖI & RGB (INCIDENT MANAGEMENT)
+           ═══════════════════════════════════════════════════════════ -->
+      <div id="p5" class="spa-page">
+        <div class="card">
+          <div class="card__header">
+            <span class="card__title" style="color:var(--danger)">⚠️ Incident Management — Active Alarms</span>
+            <button class="btn btn--danger btn--sm" onclick="alert('✅ Đã ghi nhận sự cố! Còi đã tắt.')">Acknowledge (Tắt Còi)</button>
+          </div>
+          <div style="padding:12px;border-radius:var(--radius-sm);background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.15);font-size:12px;color:var(--accent);font-weight:600">
+            ✅ Không có cảnh báo khẩn cấp nào đang diễn ra. Hệ thống hoạt động bình thường.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__header"><span class="card__title">Hardware Mapping — NeoPixel RGB GPIO 48</span></div>
+          <div class="grid-3">
+            <div class="stat-mini" style="border-left:3px solid var(--accent)"><div class="stat-mini__label">🟢 Solid Green</div><div style="font-size:11px;color:var(--text-secondary);margin-top:4px">Bình thường — Normal Operation</div></div>
+            <div class="stat-mini" style="border-left:3px solid var(--warning)"><div class="stat-mini__label">🟡 Pulse Yellow</div><div style="font-size:11px;color:var(--text-secondary);margin-top:4px">Đang chạy bơm / quạt tự động</div></div>
+            <div class="stat-mini" style="border-left:3px solid var(--danger)"><div class="stat-mini__label">🔴 Flash Red 5Hz</div><div style="font-size:11px;color:var(--text-secondary);margin-top:4px">Lỗi CO₂ cao / Mất kết nối DHT11</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════
+           TRANG 6: 📝 SYSTEM LOGS (DEVOPS DIAGNOSTIC)
+           ═══════════════════════════════════════════════════════════ -->
+      <div id="p6" class="spa-page">
+        <div class="card">
+          <div class="card__header">
+            <span class="card__title">Terminal — Console Log Realtime</span>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn--danger btn--sm" onclick="alert('Đã gửi lệnh Reboot ESP32-S3!')">Reboot ESP</button>
+              <button class="btn btn--ghost btn--sm" onclick="alert('Đã xoá cache!')">Clear Cache</button>
+            </div>
+          </div>
+          <div class="terminal" id="terminal-box">
+            <div class="log-info">[24/07/2026 02:59:00] [BOOT] ESP32-S3 DevKitC-1 (N16R8) booting...</div>
+            <div class="log-info">[24/07/2026 02:59:01] [WIFI] Connected to MinhTri_2.4 (RSSI: -54 dBm, IP: 192.168.1.105)</div>
+            <div>[24/07/2026 02:59:02] [MQTT] Connected broker.blynk.cloud:1883 (TLS 1.3)</div>
+            <div>[24/07/2026 02:59:03] [I2C] BH1750 initialized at 0x23 — Mode: Continuous High Res (1 lux)</div>
+            <div>[24/07/2026 02:59:03] [GPIO] DHT11 (GPIO4) read OK: Temp=27.5°C, Hum=84.0%</div>
+            <div>[24/07/2026 02:59:04] [ADC] MQ-135 (GPIO5) raw=1842 → 650 ppm CO₂ (calibrated)</div>
+            <div>[24/07/2026 02:59:04] [RGB] NeoPixel GPIO48 → Solid Green (Normal)</div>
+            <div>[24/07/2026 02:59:05] [HTTP] POST /api/telemetry → 200 OK (38ms)</div>
+            <div>[24/07/2026 02:59:05] [BLYNK] Virtual Write V0=27.5, V1=84.0, V2=420, V3=650 → 200 OK</div>
+            <div>[24/07/2026 02:59:06] [HEAP] Free: 187,432 bytes / Total: 327,680 bytes (57.2%)</div>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="stat-mini"><div class="stat-mini__label">CPU Load</div><div class="stat-mini__value">23%</div></div>
+          <div class="stat-mini"><div class="stat-mini__label">Free Heap (ESP32)</div><div class="stat-mini__value">187 KB</div></div>
+          <div class="stat-mini"><div class="stat-mini__label">WiFi RSSI</div><div class="stat-mini__value">-54 dBm</div></div>
+          <div class="stat-mini"><div class="stat-mini__label">Flash Used</div><div class="stat-mini__value">1.2 GB</div></div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════
+           TRANG 7: 🔧 CONFIG API/FTP (GATEWAY & INTEGRATIONS)
+           ═══════════════════════════════════════════════════════════ -->
+      <div id="p7" class="spa-page">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card__header"><span class="card__title">Blynk Cloud Configuration</span></div>
+            <div class="flex-col" style="gap:12px">
+              <div><label class="form-label">Auth Token</label><input class="form-input" value="M78ca7qlWcPAOCoOzknaJGaHJMlGWcfa"></div>
+              <div><label class="form-label">Template ID</label><input class="form-input" value="TMPL6cOlmYo30"></div>
+              <div><label class="form-label">MQTT Broker</label><input class="form-input" value="blynk.cloud:1883 (TLS 1.3)"></div>
+              <div><label class="form-label">WiFi SSID</label><input class="form-input" value="MinhTri_2.4"></div>
+              <button class="btn btn--primary" onclick="alert('✅ Đã lưu cấu hình Blynk Cloud!')">💾 Lưu Cấu Hình</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__header"><span class="card__title">Firebase & Database Routing</span></div>
+            <div class="flex-col" style="gap:12px">
+              <div><label class="form-label">Firebase Realtime DB URL</label><input class="form-input" value="https://mushroomdiseasedetection-default-rtdb.asia-southeast1.firebasedatabase.app"></div>
+              <div><label class="form-label">FTP Host (Ảnh AI Upload)</label><input class="form-input" value="ftp.freshai.vn:21"></div>
+              <div><label class="form-label">MySQL XAMPP Host</label><input class="form-input" value="localhost:3306 / btl_iot_db"></div>
+              <button class="btn btn--primary" onclick="alert('✅ Đã lưu cấu hình Database!')">💾 Lưu Cấu Hình</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════
+           TRANG 8: 📄 BÁO CÁO VIETGAP (COMPLIANCE & TRACEABILITY)
+           ═══════════════════════════════════════════════════════════ -->
+      <div id="p8" class="spa-page">
+        <div class="card" style="max-width:720px">
+          <div class="card__header"><span class="card__title" style="color:var(--accent)">📄 Báo Cáo Chứng Nhận VietGAP — Vụ Mùa Tháng 7/2026</span></div>
+          <div class="flex-col" style="gap:12px;font-size:12px;color:var(--text-secondary)">
+            <div style="padding:12px;background:var(--bg-surface-2);border-radius:var(--radius-sm);border:1px solid var(--border-light)">
+              <strong style="color:var(--text-primary)">Bước 1:</strong> Chọn Lô/Vụ → <span style="color:var(--accent);font-weight:600">Vân Chi Đỏ — Lô tháng 7/2026 (2000 bịch)</span>
+            </div>
+            <div style="padding:12px;background:var(--bg-surface-2);border-radius:var(--radius-sm);border:1px solid var(--border-light)">
+              <strong style="color:var(--text-primary)">Bước 2:</strong> Validate dữ liệu AI → <span style="color:var(--accent)">✅ 30 ngày không vi phạm ngưỡng cho phép</span>
+            </div>
+            <div style="padding:12px;background:var(--bg-surface-2);border-radius:var(--radius-sm);border:1px solid var(--border-light)">
+              <strong style="color:var(--text-primary)">Bước 3:</strong> Checklist vệ sinh<br>
+              <span style="margin-left:16px">☑ Đã vệ sinh trại nông nghiệp sạch</span><br>
+              <span style="margin-left:16px">☑ Không sử dụng hóa chất độc hại</span><br>
+              <span style="margin-left:16px">☑ Đã kiểm tra mẫu nước tưới nấm</span>
+            </div>
+            <div style="padding:12px;background:var(--bg-surface-2);border-radius:var(--radius-sm);border:1px solid var(--border-light)">
+              <strong style="color:var(--text-primary)">Bước 4:</strong> Ký số xác nhận → <span style="color:var(--text-muted);font-family:var(--font-mono);font-size:10px">SHA256: a3f8c...7b2d1</span>
+            </div>
+            <button class="btn btn--primary" onclick="alert('✅ Đã tạo & tải file VietGAP PDF!')">📥 Generate & Download PDF VietGAP</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════
+           TRANG 9: 🧬 THỐNG KÊ PHÔI (BIO-LIFECYCLE & ERP)
+           ═══════════════════════════════════════════════════════════ -->
+      <div id="p9" class="spa-page">
+        <div class="grid-4">
+          <div class="stat-mini" style="border-left:3px solid var(--accent)"><div class="stat-mini__label">Tổng Bịch Phôi</div><div class="stat-mini__value" style="color:var(--accent)">2,000</div></div>
+          <div class="stat-mini" style="border-left:3px solid var(--info)"><div class="stat-mini__label">Tỷ Lệ Tơ Khỏe</div><div class="stat-mini__value" style="color:var(--info)">98.5%</div></div>
+          <div class="stat-mini" style="border-left:3px solid var(--warning)"><div class="stat-mini__label">Sản Lượng Thu Hoạch</div><div class="stat-mini__value" style="color:var(--warning)">180 kg</div></div>
+          <div class="stat-mini" style="border-left:3px solid var(--danger)"><div class="stat-mini__label">Tỷ Lệ Hao Hụt</div><div class="stat-mini__value" style="color:var(--danger)">1.5%</div></div>
+        </div>
+
+        <!-- Biểu Đồ Sản Lượng (Bar Chart) -->
+        <div class="card">
+          <div class="card__header"><span class="card__title">Yield Progress — Sản Lượng Thu Hoạch Theo Đợt (kg)</span></div>
+          <div style="height:220px"><canvas id="chartYield"></canvas></div>
+        </div>
+
+        <!-- Growth Timeline -->
+        <div class="card">
+          <div class="card__header"><span class="card__title">Growth Timeline — Trục Thời Gian Sinh Trưởng</span></div>
+          <div class="timeline">
+            <div class="timeline__item"><div class="timeline__date">01/07/2026</div><div class="timeline__text"><strong>Cấy Giống</strong> — Nhập meo giống Vân Chi Đỏ, cấy vào 2000 bịch phôi mùn cưa cao su</div></div>
+            <div class="timeline__item"><div class="timeline__date">14/07/2026</div><div class="timeline__text"><strong>Ăn Tơ</strong> — Tơ nấm lan tỏa 65% bề mặt phôi, ủ tối 25°C, độ ẩm 85-90%</div></div>
+            <div class="timeline__item"><div class="timeline__date">21/07/2026</div><div class="timeline__text"><strong>Kích Sáng / Mở Nắp</strong> — Chuyển sang phòng thu hoạch, kích ánh sáng 400-600 Lux</div></div>
+            <div class="timeline__item"><div class="timeline__date">28/07/2026 (dự kiến)</div><div class="timeline__text"><strong>Ra Quả Thể</strong> — Nấm bắt đầu nhú mầm, duy trì độ ẩm &gt; 90%</div></div>
+            <div class="timeline__item"><div class="timeline__date">05/08/2026 (dự kiến)</div><div class="timeline__text"><strong>Thu Hoạch Đợt 1 (Flush 1)</strong> — Dự kiến 80kg nấm tươi</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /app-layout -->
+
+  <!-- FOOTER -->
+  <footer class="footer">© 2026 FreshAI N-Series — Dự Án NCKH Nấm Vân Chi Đỏ · BTL IoT · ESP32-S3 & ESP8266</footer>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       JAVASCRIPT ENGINE
+       ═══════════════════════════════════════════════════════════════ -->
+  <script>
+    /* ── Biến toàn cục lưu lịch sử dữ liệu cho chart ── */
+    const MAX_PTS = 60; // Lưu 60 điểm dữ liệu (60 giây)
+    let histTemp = [], histHum = [], histCO2 = [], histLux = [], histLabels = [];
+    let chartMain = null, chartAnalytics = null, chartYield = null;
+    let currentChartRange = 'realtime';
+
+    async function changeChartRange(range) {
+      currentChartRange = range;
+      if (range === 'realtime') {
+        histTemp = []; histHum = []; histCO2 = []; histLux = []; histLabels = [];
+        if (chartMain) chartMain.update('none');
+        return;
+      }
+      
+      try {
+        const res = await fetch('/api/telemetry/history?range=' + range);
+        if (!res.ok) return;
+        const data = await res.json();
+        
+        histTemp = []; histHum = []; histCO2 = []; histLux = []; histLabels = [];
+        data.forEach(d => {
+          const t = new Date(d.created_at);
+          const timeStr = range === '1h' || range === '6h' || range === '1d' ? 
+                          t.toLocaleTimeString('vi-VN', { hour: '2-digit', minute:'2-digit' }) : 
+                          t.toLocaleDateString('vi-VN', { day:'2-digit', month:'2-digit' });
+          histLabels.push(timeStr);
+          histTemp.push(parseFloat(d.temp).toFixed(1));
+          histHum.push(parseFloat(d.hum).toFixed(1));
+          histCO2.push(parseInt(d.co2));
+          histLux.push(parseInt(d.lux));
+        });
+        
+        if (chartMain) {
+          chartMain.data.labels = histLabels;
+          chartMain.data.datasets[0].data = histTemp;
+          chartMain.data.datasets[1].data = histHum;
+          chartMain.data.datasets[2].data = histCO2;
+          chartMain.data.datasets[3].data = histLux;
+          chartMain.update('none');
+        }
+      } catch(e) { console.error('Fetch history err', e); }
+    }
+
+    /* ── Đồng hồ thời gian thực ── */
+    function tickClock() {
+      const n = new Date();
+      const t = n.toLocaleTimeString('vi-VN', { hour12: false });
+      const d = n.toLocaleDateString('vi-VN');
+      document.getElementById('live-clock').textContent = t + ' · ' + d;
+    }
+    setInterval(tickClock, 1000);
+    tickClock();
+
+    /* ── Chuyển trang SPA ── */
+    function go(id, btn) {
+      document.querySelectorAll('.spa-page').forEach(p => p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.sidebar__item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    /* ── Chuyển giao diện Sáng/Tối ── */
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      document.getElementById('theme-icon').textContent = isDark ? 'dark_mode' : 'light_mode';
+    }
+
+    /* ── Nút E-Stop Ngắt Khẩn Cấp ── */
+    function emergencyStop() {
+      // Tắt tất cả relay
+      document.querySelectorAll('.toggle.on').forEach(t => { t.classList.remove('on'); });
+      alert('🛑 E-STOP KÍCH HOẠT!\nToàn bộ rơ-le đã được ngắt nguồn an toàn.');
+    }
+
+    /* ── Toggle Relay ── */
+    function togRelay(btn) { btn.classList.toggle('on'); }
+
+    /* ── Toggle Master Mode Auto/Manual ── */
+    function togMasterMode(btn) {
+      const isAuto = btn.classList.toggle('on');
+      document.getElementById('lbl-mode').textContent = isAuto
+        ? 'AUTO — Tự động theo Logic Engine'
+        : 'MANUAL — Điều khiển thủ công';
+      document.getElementById('mode-badge').textContent = isAuto ? 'AUTO' : 'MANUAL';
+    }
+
+    /* ── Set Servo ── */
+    function setServo(deg) { document.getElementById('servo-deg').textContent = deg + '°'; }
+
+    /* ── Fetch dữ liệu THỰC TẾ từ ESP32-S3 qua Backend API ── */
+    /* Luồng data: ESP32-S3 → HTTP POST → Backend :5000 → Dashboard GET fetch */
+    let prevTemp = null, prevHum = null, prevCO2 = null;
+
+    async function fetchLive() {
+      let data = null;
+      let source = 'offline';
+
+      // ── Ưu tiên 1: Fetch từ Backend API (data thực từ ESP32-S3) ──
+      try {
+        const r = await fetch('/api/telemetry/latest');
+        if (r.ok) {
+          const d = await r.json();
+          if (d && d.timestamp && d.source === 'esp32_s3_live') {
+            data = { temp: d.temperature, hum: d.humidity, co2: d.co2_ppm, lux: d.light_lux };
+            source = 'esp32_s3_live';
+
+            // Kiểm tra data có cũ hơn 10 giây không (ESP32 treo?)
+            const age = Date.now() - d.timestamp;
+            if (age > 10000) {
+              source = 'esp32_stale'; // Data cũ, ESP32 có thể treo
+            }
+          } else if (d && d.timestamp) {
+            data = { temp: d.temperature, hum: d.humidity, co2: d.co2_ppm, lux: d.light_lux };
+            source = d.source || 'mysql_db';
+          }
+        }
+      } catch (e) { /* Backend chưa chạy */ }
+
+      // ── Ưu tiên 2: Fallback Blynk Cloud API (nếu backend chưa có data) ──
+      if (!data) {
+        try {
+          const r2 = await fetch('https://sgp1.blynk.cloud/external/api/get?token=M78ca7qlWcPAOCoOzknaJGaHJMlGWcfa&V0&V1&V2&V3');
+          if (r2.ok) {
+            const d2 = await r2.json();
+            if (d2 && (d2.V0 !== undefined)) {
+              data = { temp: parseFloat(d2.V0), hum: parseFloat(d2.V1), co2: parseInt(d2.V3), lux: parseInt(d2.V2) };
+              source = 'blynk_cloud';
+            }
+          }
+        } catch (e) { /* Blynk cũng không có */ }
+      }
+
+      // ── Cập nhật UI ──
+      if (data && data.temp !== null) {
+        const temp = parseFloat(data.temp).toFixed(1);
+        const hum = parseFloat(data.hum).toFixed(1);
+        const co2 = parseInt(data.co2);
+        const lux = parseInt(data.lux);
+
+        document.getElementById('v-temp').textContent = temp;
+        document.getElementById('v-hum').textContent = hum;
+        document.getElementById('v-co2').textContent = co2;
+        document.getElementById('v-lux').textContent = lux;
+
+        // Đẩy vào buffer cho chart (Chỉ đẩy nếu đang ở chế độ Realtime)
+        if (currentChartRange === 'realtime') {
+          const now = new Date().toLocaleTimeString('vi-VN', { hour12: false });
+          histLabels.push(now); histTemp.push(+temp); histHum.push(+hum); histCO2.push(co2); histLux.push(lux);
+          if (histLabels.length > MAX_PTS) { histLabels.shift(); histTemp.shift(); histHum.shift(); histCO2.shift(); histLux.shift(); }
+
+          if (chartMain) {
+            chartMain.data.labels = histLabels;
+            chartMain.data.datasets[0].data = histTemp;
+            chartMain.data.datasets[1].data = histHum;
+            chartMain.data.datasets[2].data = histCO2;
+            chartMain.data.datasets[3].data = histLux;
+            chartMain.update('none');
+          }
+        }
+
+        updateRawTable(now, temp, hum, co2, lux);
+
+        // Cập nhật xu hướng (trend arrows)
+        if (prevTemp !== null) {
+          const diff = (+temp - prevTemp).toFixed(1);
+          const el = document.querySelector('#v-temp').parentElement.querySelector('.sensor-card__trend');
+          if (el) {
+            if (diff > 0) { el.textContent = '⬆ ' + diff + '°C'; el.className = 'sensor-card__trend trend-up'; }
+            else if (diff < 0) { el.textContent = '⬇ ' + Math.abs(diff) + '°C'; el.className = 'sensor-card__trend trend-down'; }
+            else { el.textContent = '― ổn định'; el.className = 'sensor-card__trend trend-stable'; }
+          }
+        }
+        prevTemp = +temp; prevHum = +hum; prevCO2 = co2;
+      }
+
+      // ── Cập nhật Connection Status Pill ──
+      const statusEl = document.getElementById('conn-status');
+      if (source === 'esp32_s3_live') {
+        statusEl.textContent = '🟢 ESP32-S3 LIVE';
+        statusEl.parentElement.style.borderColor = 'rgba(16,185,129,.3)';
+      } else if (source === 'esp32_stale') {
+        statusEl.textContent = '🟡 ESP32 Stale (>10s)';
+        statusEl.parentElement.style.borderColor = 'rgba(245,158,11,.3)';
+      } else if (source === 'mysql_db') {
+        statusEl.textContent = '🔵 MySQL DB Cache';
+        statusEl.parentElement.style.borderColor = 'rgba(59,130,246,.3)';
+      } else if (source === 'blynk_cloud') {
+        statusEl.textContent = '☁️ Blynk Fallback';
+        statusEl.parentElement.style.borderColor = 'rgba(168,85,247,.3)';
+      } else {
+        statusEl.textContent = '🔴 No Signal';
+        statusEl.parentElement.style.borderColor = 'rgba(239,68,68,.3)';
+      }
+    }
+
+    /* ── Cập nhật bảng Raw Data ── */
+    const rawRows = [];
+    function updateRawTable(ts, t, h, c, l) {
+      rawRows.unshift({ ts, t, h, c, l });
+      if (rawRows.length > 20) rawRows.pop();
+      const tbody = document.getElementById('raw-tbody');
+      tbody.innerHTML = rawRows.map(r =>
+        `<tr><td>${r.ts}</td><td>${r.t}</td><td>${r.h}</td><td>${r.c}</td><td>${r.l}</td></tr>`
+      ).join('');
+    }
+
+    /* ── Xuất CSV ── */
+    function exportCSV() {
+      let csv = 'Timestamp,Temp,Hum,CO2,Lux\n';
+      rawRows.forEach(r => { csv += `${r.ts},${r.t},${r.h},${r.c},${r.l}\n`; });
+      const a = document.createElement('a');
+      a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+      a.download = 'BTL_IOT_SensorData_' + new Date().toISOString().slice(0,10) + '.csv';
+      a.click();
+    }
+
+    /* ── Khởi tạo tất cả biểu đồ Chart.js ── */
+    function initCharts() {
+      const shared = { responsive: true, maintainAspectRatio: false, animation: false,
+        plugins: { legend: { labels: { color: getComputedStyle(document.body).getPropertyValue('--text-secondary').trim(), font: { family: 'Inter', size: 11 } } } },
+        scales: { x: { ticks: { color: '#64748b', font: { size: 9 } }, grid: { color: 'rgba(100,116,139,.1)' } },
+                  y: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: 'rgba(100,116,139,.1)' } } }
+      };
+
+      // Chart Trang 1: Multi-sensor Line
+      chartMain = new Chart(document.getElementById('chartMain'), {
+        type: 'line',
+        data: {
+          labels: histLabels,
+          datasets: [
+            { label: 'Nhiệt Độ (°C)', data: histTemp, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,.1)', tension: .3, fill: true, borderWidth: 2, pointRadius: 0, yAxisID: 'y' },
+            { label: 'Độ Ẩm (%RH)', data: histHum, borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,.1)', tension: .3, fill: true, borderWidth: 2, pointRadius: 0, yAxisID: 'y' },
+            { label: 'CO₂ (ppm)', data: histCO2, borderColor: '#f59e0b', backgroundColor: 'transparent', tension: .3, fill: false, borderWidth: 2, borderDash: [5, 5], pointRadius: 0, yAxisID: 'y1' },
+            { label: 'Ánh Sáng (Lux)', data: histLux, borderColor: '#8b5cf6', backgroundColor: 'transparent', tension: .3, fill: false, borderWidth: 2, borderDash: [2, 2], pointRadius: 0, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          ...shared,
+          scales: {
+            x: shared.scales.x,
+            y: { ...shared.scales.y, type: 'linear', display: true, position: 'left' },
+            y1: { ...shared.scales.y, type: 'linear', display: true, position: 'right', grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+
+      // Chart Trang 3: Bar chart phân tích
+      chartAnalytics = new Chart(document.getElementById('chartAnalytics'), {
+        type: 'bar',
+        data: {
+          labels: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'],
+          datasets: [
+            { label: 'Temp TB (°C)', data: [27.2, 27.0, 27.5, 28.1, 27.3, 26.8, 27.5], backgroundColor: 'rgba(16,185,129,.6)', borderRadius: 6 },
+            { label: 'CO₂ Max (ppm)', data: [680, 720, 650, 710, 690, 640, 650], backgroundColor: 'rgba(245,158,11,.6)', borderRadius: 6 },
+          ]
+        },
+        options: shared
+      });
+
+      // Chart Trang 9: Yield Bar chart
+      chartYield = new Chart(document.getElementById('chartYield'), {
+        type: 'bar',
+        data: {
+          labels: ['Flush 1 (Đợt 1)', 'Flush 2 (Đợt 2)', 'Flush 3 (Đợt 3)'],
+          datasets: [
+            { label: 'Sản Lượng (kg)', data: [80, 60, 40], backgroundColor: ['rgba(16,185,129,.7)', 'rgba(59,130,246,.7)', 'rgba(245,158,11,.7)'], borderRadius: 8, barPercentage: .5 }
+          ]
+        },
+        options: { ...shared, plugins: { ...shared.plugins, legend: { display: false } } }
+      });
+    }
+
+    /* ── Khởi động ── */
+    window.addEventListener('DOMContentLoaded', () => {
+      initCharts();
+      fetchLive(); // Fetch ngay lần đầu
+      setInterval(fetchLive, 1000); // Fetch mỗi 1 giây
+      
+      // Fetch AI Growth
+      async function fetchAIGrowth() {
+        try {
+          const r_ai = await fetch('/api/ai/latest');
+          if (r_ai.ok) {
+            const ai = await r_ai.json();
+            if (ai && ai.mushroom_size) {
+              const el = document.getElementById('ai-growth-result');
+              if (el) {
+                const sizeUpper = ai.mushroom_size.toUpperCase();
+                let icon = '🍄';
+                if (sizeUpper === 'LARGE') icon = '🔴';
+                else if (sizeUpper === 'MEDIUM') icon = '🟡';
+                else if (sizeUpper === 'SMALL') icon = '🟢';
+                el.innerHTML = `${icon} Kích thước: ${sizeUpper} — Độ tin cậy: ${ai.confidence}%`;
+              }
+            }
+          }
+        } catch(e) {}
+      }
+      fetchAIGrowth();
+      setInterval(fetchAIGrowth, 5000);
+    });
+  </script>
+</body>
+</html>

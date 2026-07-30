@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>BTL_IOT - Storage Management & VietGAP Exporter</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+</head>
+<body class="bg-[#0f131c] text-[#dfe2ee] min-h-screen flex">
+<nav class="bg-[#181c24]/40 border-r border-[#00f2fe]/20 w-64 p-6 hidden lg:block font-mono text-sm">
+  <h1 class="text-xl font-bold text-[#6ff6ff]">BTL_IOT STORAGE</h1>
+  <div class="mt-6 space-y-2">
+    <a class="block p-3 rounded hover:bg-[#262a33]" href="index.html">Telemetry Dashboard</a>
+    <a class="block p-3 rounded bg-[#00f2fe]/20 text-[#6ff6ff]" href="storage.html">VietGAP PDF & CSV Exporter</a>
+  </div>
+</nav>
+
+<main class="flex-1 p-6 space-y-6">
+  <h2 class="text-2xl font-bold text-[#6ff6ff]">TRÍCH XUẤT BÁO CÁO VIETGAP PDF & LƯU TRỮ DỮ LIỆU EXCEL CSV</h2>
+
+  <div class="bg-[#181c24] p-6 rounded-xl border border-[#00f2fe]/30 space-y-4 max-w-2xl font-mono text-xs">
+    <h3 class="font-bold text-[#6ff6ff] text-sm">Thông Tin Báo Cáo Xuất Khẩu VietGAP</h3>
+    <div>
+      <label class="block text-slate-400 mb-1">Mã Lô Sản Xuất (Batch ID):</label>
+      <input type="text" value="BTL-MUSH-GANO-2026" class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+    </div>
+    <div>
+      <label class="block text-slate-400 mb-1">Nơi Trồng (Farm Location):</label>
+      <input type="text" value="Trại Nấm Vân Chi Đỏ Hòa Lạc" class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+    </div>
+    <div class="flex gap-4 pt-2">
+      <button onclick="alert('Đã tải xuống file Báo cáo VietGAP PDF thành công!')" class="px-6 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-lg shadow">📄 Tải VietGAP PDF</button>
+      <button onclick="alert('Đã tải xuống file Excel (.CSV) thành công!')" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg shadow">📊 Tải Excel CSV</button>
+    </div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>BTL_IOT - Edge Nodes & OTA Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+</head>
+<body class="bg-[#0f131c] text-[#dfe2ee] min-h-screen flex">
+<nav class="bg-[#181c24]/40 border-r border-[#00f2fe]/20 w-64 p-6 hidden lg:block font-mono text-sm">
+  <h1 class="text-xl font-bold text-[#6ff6ff]">BTL_IOT NODES</h1>
+  <div class="mt-6 space-y-2">
+    <a class="block p-3 rounded hover:bg-[#262a33]" href="index.html">Telemetry Dashboard</a>
+    <a class="block p-3 rounded bg-[#00f2fe]/20 text-[#6ff6ff]" href="nodes.html">Edge Nodes & OTA</a>
+  </div>
+</nav>
+
+<main class="flex-1 p-6 space-y-6">
+  <h2 class="text-2xl font-bold text-[#6ff6ff]">QUẢN LÝ THIẾT BỊ PHẦN CỨNG EDGE NODES & OTA DIAGNOSTICS</h2>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 font-mono text-xs">
+    <div class="bg-[#181c24] p-6 rounded-xl border border-[#00f2fe]/30 space-y-3">
+      <div class="flex justify-between">
+        <span class="font-bold text-[#6ff6ff]">MASTER NODE: ESP32-S3 (COM15)</span>
+        <span class="text-[#67f4b7]">● ONLINE</span>
+      </div>
+      <p>Địa chỉ IP: 192.168.1.105 (TxPower 19.5 dBm)</p>
+      <p>LED RGB GPIO 48: ❇️ 8 Nháy Cyan Check All Success</p>
+      <p>Linh kiện: DHT11 (GPIO 4), MQ-135 (GPIO 5), BH1750 (GPIO 8/9 I2C), Servo 360 (GPIO 14)</p>
+    </div>
+
+    <div class="bg-[#181c24] p-6 rounded-xl border border-[#00f2fe]/30 space-y-3">
+      <div class="flex justify-between">
+        <span class="font-bold text-[#6ff6ff]">SATELLITE NODE: ESP8266 (COM12)</span>
+        <span class="text-[#67f4b7]">● ONLINE</span>
+      </div>
+      <p>Địa chỉ IP: 192.168.1.108</p>
+      <p>Giao thức: Firebase Native REST API</p>
+      <p>Linh kiện: DHT11 (D4/GPIO2), MQ-135 (A0 Analog)</p>
+    </div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,54 @@
+BTL_IOT/
+├── backend/                        # Tầng 4 (Cloud & API): Mã nguồn máy chủ xử lý dữ liệu, API nội bộ
+│   ├── config/                     # Cấu hình biến môi trường (.env), chuỗi kết nối
+│   ├── controllers/                # Logic điều khiển các chức năng (Auth, Farm, Device)
+│   ├── middlewares/                # Bộ lọc xác thực (JWT, Role-based Access)
+│   ├── routes/                     # Định tuyến các Endpoint API (RESTful)
+│   ├── services/                   # Dịch vụ nền (MQTT Broker handlers, tự động hóa)
+│   └── package.json
+├── database/                       # Tầng Lưu trữ & Quản trị dữ liệu lai (Hybrid DB)
+│   ├── firebase_rules/             # File JSON chứa rule bảo mật cho Firebase Realtime DB
+│   └── mysql_xampp/                # Chứa các script .sql (DDL, DML) chạy trên hệ quản trị MYSQL của XAMPP để lưu trữ cấu trúc
+├── doc/                            # Tài liệu nghiên cứu, sơ đồ và báo cáo
+│   ├── latex_reports/              # Các mã nguồn LaTeX (.tex) dùng để biên dịch báo cáo khoa học, slide thuyết trình
+│   ├── schematics/                 # Bản vẽ sơ đồ nguyên lý mạch điện (Fritzing, Altium, Proteus)
+│   ├── vietgap_templates/          # Các mẫu biểu mẫu PDF phục vụ xuất báo cáo truy xuất nguồn gốc
+│   └── ULTIMATE_INTEGRATED_HYBRID_ARCHITECTURE.md
+├── edge_ai/                        # Tầng 3 (Edge AI): Trạm xử lý AI Jetson Orin Nano
+│   ├── dataset/                    # Tập dữ liệu ảnh nấm để huấn luyện (Mốc xanh, Mốc trắng)
+│   ├── models/                     # Chứa trọng số của model YOLO v8/v9 (.pt, .onnx, .engine)
+│   ├── src/
+│   │   ├── inference.py            # Script chạy suy luận AI trên luồng Camera
+│   │   ├── mqtt_client.py          # Script gửi nhận lệnh MQTT với Cloud và ESP32
+│   │   └── camera_stream.py        # Logic thu thập ảnh từ IMX219, IR Camera, SWC-02
+│   ├── utils/                      # Các hàm phụ trợ (tính % độ tin cậy, vẽ Bounding Box)
+│   └── requirements.txt
+├── edge_node/                      # Tầng 2 (Master Edge Node): Firmware cho vi điều khiển
+│   ├── esp32_s3_firmware/          # Mã nguồn C/C++ (PlatformIO / Arduino IDE)
+│   │   ├── include/                # Các file header (.h) định nghĩa chân GPIO (DHT, Servo, OLED)
+│   │   ├── lib/                    # Thư viện giao tiếp (Adafruit SSD1306, Blynk, PubSubClient)
+│   │   └── src/                    # Chứa main.cpp, logic đọc cảm biến và điều khiển phần cứng
+│   └── esp8266_backup/             # Mã nguồn dự phòng cho node MCU phụ
+├── frontend/                       # Tầng 4 (Super App): Giao diện Web Dashboard & PWA Mobile
+│   ├── public/                     # Thư mục chứa tệp tĩnh
+│   │   ├── icons/                  # Icon cho ứng dụng PWA
+│   │   ├── manifest.json           # Khai báo PWA (để Add-to-Homescreen)
+│   │   └── service-worker.js       # Script chạy ngầm quản lý cache, Push Notifications
+│   ├── src/
+│   │   ├── assets/                 # Các file hình ảnh tĩnh, UI chung
+│   │   ├── components/             # Các khối giao diện tái sử dụng (Widget vi khí hậu, Slider, Table)
+│   │   ├── pages/                  # Các màn hình chính (Dashboard, AI Gallery, Settings)
+│   │   ├── styles/                 # File CSS/SCSS (Glassmorphic UI, Light/Dark theme)
+│   │   └── utils/                  # Hàm kết nối Firebase SDK, gọi API backend
+│   └── package.json
+├── img/                            # Quản lý và xử lý hình ảnh tập trung
+│   ├── detected_anomalies/         # Thư mục lưu các ảnh chụp khi AI phát hiện bệnh nấm/dị dạng
+│   └── ui/                         # Hình ảnh phục vụ thiết kế giao diện (Banners, Logos)
+├── logs/                           # Hệ thống ghi nhận nhật ký (System Logs)
+│   ├── ai_inference.log            # Nhật ký chi tiết số lần AI phát hiện bệnh
+│   ├── error_debug.log             # Nhật ký ghi nhận các lỗi crash, lỗi phần cứng
+│   └── telemetry.log               # Nhật ký vi khí hậu thô (để backup)
+└── scripts/                        # Các công cụ tự động hóa chạy độc lập
+    ├── deploy_pwa.sh               # Lệnh bash tự động build và push frontend lên Firebase Hosting
+    ├── backup_db.py                # Script tự động dump dữ liệu backup định kỳ
+    └── train_yolo_custom.py        # Script chạy huấn luyện lại mô hình YOLO trên PC

@@ -1,0 +1,40 @@
+{
+  "short_name": "Nấm Vân Chi AI",
+  "name": "Nền Tảng Giám Sát Vi Khí Hậu & Phát Hiện Bệnh Nấm Vân Chi Đỏ AI",
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#0d1117",
+  "theme_color": "#00f2fe",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "description": "Hệ thống giám sát vi khí hậu thời gian thực và chẩn đoán sâu bệnh nấm Vân Chi Đỏ bằng mô hình Deep Learning YOLO",
+  "categories": ["productivity", "utilities", "agriculture"],
+  "shortcuts": [
+    {
+      "name": "Dashboard Vi Khí Hậu",
+      "short_name": "Dashboard",
+      "description": "Xem trực tiếp 4 chỉ số Nhiệt độ, Độ ẩm, CO2, Ánh sáng",
+      "url": "/dashboard"
+    },
+    {
+      "name": "AI Vision Gallery",
+      "short_name": "AI Camera",
+      "description": "Xem ảnh chẩn đoán nấm từ YOLO v8/v9",
+      "url": "/ai-gallery"
+    }
+  ]
+}

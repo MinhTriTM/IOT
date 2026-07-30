@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>BTL_IOT - CCTV AI Vision Monitoring</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+</head>
+<body class="bg-[#0f131c] text-[#dfe2ee] min-h-screen flex">
+<nav class="bg-[#181c24]/40 border-r border-[#00f2fe]/20 w-64 p-6 hidden lg:block">
+  <h1 class="text-xl font-bold text-[#6ff6ff]">BTL_IOT CCTV AI</h1>
+  <div class="mt-6 space-y-2 font-mono text-sm">
+    <a class="block p-3 rounded hover:bg-[#262a33]" href="index.html">Telemetry Dashboard</a>
+    <a class="block p-3 rounded bg-[#00f2fe]/20 text-[#6ff6ff]" href="cctv.html">CCTV Stream AI Vision</a>
+    <a class="block p-3 rounded hover:bg-[#262a33]" href="analytics.html">Analytics & 72h AI</a>
+  </div>
+</nav>
+
+<main class="flex-1 p-6 space-y-6">
+  <div class="flex justify-between items-center pb-4 border-b border-[#00f2fe]/20">
+    <h2 class="text-2xl font-bold text-[#6ff6ff]">CAMERA LIVESTREAM AI EDGE (WAVESHARE IMX219 160° FOV)</h2>
+    <span class="px-3 py-1 bg-[#ff4a8d]/20 border border-[#ff4a8d] text-[#ff4a8d] font-mono text-xs rounded">● REC 1080p @ 30FPS</span>
+  </div>
+
+  <div class="h-[500px] bg-black rounded-xl border border-[#ff4a8d]/40 relative overflow-hidden flex items-center justify-center">
+    <p class="text-xs font-mono text-[#b9cacb]">Stream Camera WaveShare IMX219 Active • Jetson Orin Nano TensorRT</p>
+    <div class="absolute inset-x-16 inset-y-12 border-2 border-dashed border-[#ff4a8d] bg-[#ff4a8d]/10 rounded-xl p-4 flex flex-col justify-between">
+      <span class="bg-[#ff4a8d] text-white font-mono text-xs font-bold px-2 py-1 rounded w-max">[AI YOLO v8] Mốc Xanh Trichoderma (96.5%)</span>
+      <span class="text-xs text-[#ff4a8d] font-mono text-right">Zone A1 - Lô Nấm Vân Chi 04</span>
+    </div>
+  </div>
+</main>
+</body>
+</html>

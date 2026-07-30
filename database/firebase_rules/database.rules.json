@@ -1,0 +1,22 @@
+{
+  "rules": {
+    "telemetry": {
+      "latest": {
+        ".read": true,
+        ".write": "auth != null || newData.hasChildren(['temperature', 'humidity', 'co2_ppm', 'light_lux'])"
+      },
+      "history": {
+        ".read": true,
+        ".write": "auth != null"
+      }
+    },
+    "actuators": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "ai_alerts": {
+      ".read": true,
+      ".write": "auth != null"
+    }
+  }
+}

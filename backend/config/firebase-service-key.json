@@ -1,0 +1,12 @@
+{
+  "type": "service_account",
+  "project_id": "btl-iot-van-chi-do",
+  "private_key_id": "8a32b98f21e09c123456789abcdef0123456789a",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQC7... (Key Dummy cho mô phỏng BTL_IOT)\n-----END PRIVATE KEY-----\n",
+  "client_email": "firebase-adminsdk-btl-iot@btl-iot-van-chi-do.iam.gserviceaccount.com",
+  "client_id": "109876543210123456789",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-btl-iot%40btl-iot-van-chi-do.iam.gserviceaccount.com"
+}

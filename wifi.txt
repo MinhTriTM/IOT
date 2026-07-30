@@ -1,0 +1,79 @@
+Wi-Fi Name:  MinhTri_5GHz
+    Key Content            : 13579@2468
+Wi-Fi Name:  Mushroom_IoT_Config
+    Key Content            : 12345678
+Wi-Fi Name:  MICHA_2.4G
+    Key Content            : 66666666
+Wi-Fi Name:  A1
+    Key Content            : mknjbhvg
+Wi-Fi Name:  DThU-GUEST-2
+Wi-Fi Name:  MinhTri_2.4
+    Key Content            : 13579@2468
+Wi-Fi Name:  Galaxy Note20 Ultra 5G 6742
+Wi-Fi Name:  UNKNOWN
+    Key Content            : chayngaydi
+Wi-Fi Name:  Amy Villa 2
+Wi-Fi Name:  DU LICH NHA KEO
+Wi-Fi Name:  A00
+    Key Content            : mknjbhbh
+Wi-Fi Name:  MinhTri
+    Key Content            : 13579@2468
+Wi-Fi Name:  MinhTri_5G
+    Key Content            : 13579@2468
+Wi-Fi Name:  SPOT CAFE 2
+Wi-Fi Name:  DThU GUEST
+Wi-Fi Name:  DThU STUDENT
+Wi-Fi Name:  DThU STAFF
+Wi-Fi Name:  hạ cái tôi xuống
+Wi-Fi Name:  Wifi Free
+Wi-Fi Name:  VIETTEL_7S3zASKs_5G
+    Key Content            : sQAb4tSK
+Wi-Fi Name:  VIETTEL_7S3zASKs
+    Key Content            : sQAb4tSK
+Wi-Fi Name:  UBND P3 LAU 1
+Wi-Fi Name:  Tho Vinh
+Wi-Fi Name:  Thiet Bi
+Wi-Fi Name:  THỨ 6 NGÀY 13
+Wi-Fi Name:  San Hang Online
+Wi-Fi Name:  SSID3
+    Key Content            : 01061302
+Wi-Fi Name:  SSID2
+    Key Content            : 21071302
+Wi-Fi Name:  Phúc Thịnh
+Wi-Fi Name:  P COFFEE 2024_5G
+Wi-Fi Name:  P COFFEE 2024
+Wi-Fi Name:  Minh Tri_5G-2
+Wi-Fi Name:  Minh Tri_5G
+Wi-Fi Name:  Minh Tri
+Wi-Fi Name:  MSFT 5GHz v3
+Wi-Fi Name:  MIT
+    Key Content            : 1302@0106
+Wi-Fi Name:  MINHTRI_SURFACE
+    Key Content            : 01061302
+Wi-Fi Name:  Loading...
+    Key Content            : NgocLinhKhoa020304
+Wi-Fi Name:  Kaito
+    Key Content            : 123456788
+Wi-Fi Name:  K2A
+    Key Content            : mmmmmmmm
+Wi-Fi Name:  INTERNET
+    Key Content            : 88888888
+Wi-Fi Name:  Hau 1
+Wi-Fi Name:  HOANG LONG
+Wi-Fi Name:  H196a
+    Key Content            : 12345678
+Wi-Fi Name:  Galaxy Note9
+Wi-Fi Name:  DThU_WIFI_GUEST
+Wi-Fi Name:  DThU-WIFI
+Wi-Fi Name:  DThU BMCNTT_1
+Wi-Fi Name:  DThU BMCNTT
+Wi-Fi Name:  DESKTOP-DA6VCA8 0527
+Wi-Fi Name:  DELL 5G
+Wi-Fi Name:  CHẠY NGAY ĐI
+Wi-Fi Name:  AP_1745782860
+    Key Content            : e0a38c9a
+Wi-Fi Name:  ...
+    Key Content            : 123456788
+Wi-Fi Name:   MIT
+    Key Content            : 1302@0106
+

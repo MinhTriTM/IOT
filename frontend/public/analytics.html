@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>BTL_IOT - Climate Analytics & 72h AI Forecast</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+</head>
+<body class="bg-[#0f131c] text-[#dfe2ee] min-h-screen flex">
+<nav class="bg-[#181c24]/40 border-r border-[#00f2fe]/20 w-64 p-6 hidden lg:block font-mono text-sm">
+  <h1 class="text-xl font-bold text-[#6ff6ff]">BTL_IOT ANALYTICS</h1>
+  <div class="mt-6 space-y-2">
+    <a class="block p-3 rounded hover:bg-[#262a33]" href="index.html">Telemetry Dashboard</a>
+    <a class="block p-3 rounded bg-[#00f2fe]/20 text-[#6ff6ff]" href="analytics.html">Climate Analytics & 72h AI</a>
+  </div>
+</nav>
+
+<main class="flex-1 p-6 space-y-6">
+  <h2 class="text-2xl font-bold text-[#6ff6ff]">PHÂN TÍCH CHUỖI THỜI GIAN VI KHÍ HẬU & DỰ BÁO AI 72H</h2>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-[#181c24] p-6 rounded-xl border border-[#00f2fe]/30 space-y-4">
+      <h3 class="font-bold text-[#6ff6ff]">Biểu Đồ Vi Khí Hậu 24H (Telemetry Logs)</h3>
+      <div class="h-48 bg-black rounded-lg p-4 flex items-center justify-center font-mono text-xs text-[#00f2fe]">
+        [Đồ thị đường Nhiệt-Ẩm Realtime 24H]
+      </div>
+    </div>
+
+    <div class="bg-[#181c24] p-6 rounded-xl border border-[#ff4a8d]/30 space-y-4">
+      <h3 class="font-bold text-[#ff4a8d]">Dự Báo Nguy Cơ Bùng Phát Bệnh Mốc Nấm (72H Forecast)</h3>
+      <div class="h-48 bg-black rounded-lg p-4 flex items-center justify-center font-mono text-xs text-[#ff4a8d]">
+        [Đồ thị dự đoán AI 72h Predictive Analytics]
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,69 @@
+### 🔌 BẢNG DANH MỤC CHI TIẾT CÁC THIẾT BỊ PHẦN CỨNG HỆ THỐNG
+
+  #### 1. Bộ Vi Điều Khiển (Microcontrollers)
+
+  1. 2x ESP32-S3-DevKitC-1 N16R8 (Master Controller):
+      • Vi xử lý: Xtensa 32-bit Dual-Core LX7 @ 240 MHz.
+      • Bộ nhớ: 16MB Flash + 8MB PSRAM tích hợp.
+      • Kết nối: Dual Type-C (Cổng COM15), Wi-Fi 802.11 b/g/n (Max TxPower 19.5dBm),
+      Bluetooth 5.0 LE.
+      • Đèn chẩn đoán: Neopixel Addressable RGB LED dán sẵn bo tại chân GPIO 48
+      (Xuất 8 mã chẩn đoán sự cố ngầm).
+  2. ESP8266 NodeMCU V2 CH340 (Backup Controller):
+      • Vi xử lý: Tensilica L106 32-bit @ 80 MHz, 4MB Flash.
+      • Kết nối: Micro USB CH340 (Cổng COM12), Wi-Fi 802.11 b/g/n.
+
+  ──────
+  #### 2. Cụm 3 Cảm Biến Vi Khí Hậu (Environmental Sensors)
+
+  3. Cảm biến Nhiệt độ & Độ ẩm DHT11:
+      • Chuẩn kết nối: Digital 1-Wire.
+      • Chân cắm: GPIO 4 (Đã bật điện trở kéo cao INPUT_PULLUP chống nhiễu).
+      • Dải đo: Nhiệt độ 0°C - 50°C (±1°C), Độ ẩm 20% - 90%RH (±4%).
+  4. Cảm biến CO2 & Chất lượng không khí MQ-135:
+      • Chuẩn kết nối: Analog ADC1.
+      • Chân cắm: GPIO 5 (ADC1_CH4).
+      • Dải đo: 400 ppm - 2000 ppm (CO2, NH3, Benzene, Khói).
+  5. Cảm biến Cường độ ánh sáng BH1750:
+      • Chuẩn kết nối: Bus I2C (Địa chỉ 0x23).
+      • Chân cắm: SDA ➔ GPIO 8, SCL ➔ GPIO 9.
+      • Dải đo: 1 Lux - 65,535 Lux.
+
+  ──────
+  #### 3. Cụm Thiết Bị Chấp Hành & Điều Khiển (Actuators)
+
+  6. Động cơ Servo SG90 / MG995 (Cửa Gió Thông Gió Tự Động):
+      • Chuẩn kết nối: Xung PWM 50Hz (Chu kỳ 20ms).
+      • Chân cắm: GPIO 14.
+      • Góc quay: 0° (Đóng cửa nhà nấm) ➔ 90° / 180° (Mở cửa thông thoáng).
+  7. Bảng 5 Bóng LED Console Chấp Hành (5mm):
+      • 🔵 LED 1 (Xanh Dương): GPIO 15 (Báo Độ ẩm < 80% / Phun Sương).
+      • 🔴 LED 2 (Đỏ): GPIO 16 (Báo CO2 > 1000 ppm / Danger).
+      • ⚪ LED 3 (Trắng): GPIO 17 (Báo Ánh sáng < 400 Lux / Chiếu Sáng).
+      • 🟡 LED 4 (Vàng): GPIO 18 (Báo Nhiệt độ > 31.0°C / Quạt Mát).
+      • 🟢 LED 5 (Xanh Lá): GPIO 19 (Báo Môi trường Safe OK).
+  8. 5 Điện trở 220Ω: Điện trở hạn dòng bảo vệ 5 bóng LED.
+  ──────
+  #### 4. Vật Tư Nguồn & Kết Nối Mạch (Power & Prototyping)
+
+  9. Breadboard MB-102 (830 lỗ): Chia dải nguồn 5V, 3.3V và dải Mass GND chung.
+  10. Bộ Dây Cắm Dupont: Dây Đực-Đực (M-M), Đực-Cái (M-F) 20cm.
+  11. Cáp Nguồn Type-C: Cấp nguồn 5V / 2A cho ESP32-S3 và mạch Breadboard.
+
+
+1 pin lipo 1600mah, 
+1 IP2312 mạch sạc pin Lithium 3A Nguồn: 4.5-5.5VDC, điện áp khi pin đầy: 4.2V IC20239
+1 LM2596HVS Mạch Giảm Áp 3A  Vào: 3.3~45VDC, ra: 3~40VDC, dòng tải 3A IC1743
+1 Màn hình Oled 0.96in I2C màu trắng , Oled 128×64 hiển thị điểm ảnh 2.2V - 5V 2.2V - 5V 2.2V - 5V I2C SSD1315 
+1 DTH22 Chuẩn kết nối: Giao tiếp 1-Wire (1 dây tín hiệu kỹ thuật số truyền dữ liệu nối tiếp, không phải chuẩn Dallas 1-Wire)Chân cắm: Gồm 4 chân (tính từ trái qua phải khi nhìn vào mặt lưới cảm biến):Chân 1 (VDD): Nguồn cấp (3.3V - 5.5V DC)Chân 2 (DATA): Chân truyền dữ liệu (SDA)Chân 3 (NC): Không kết nối (Null)Chân 4 (GND): Chân nối đất (0V)Dải đo:Nhiệt độ: -40°C đến 80°C (Sai số ±0.5°C)Độ ẩm: 0% đến 100% RH (Sai số ±2% RH)
+1 Jetson Ogirin Nano 8GB
+1 webcam IR For Windows Hello Face Recognition Login Camera 1080p Windows10-11 Laptop Desktop
+1 Waveshare IMX219 Camera Module, IMX219-160 (FOV 160°), 8MP, Applicable for Jetson Nano and Raspberry Pi
+1 Webcam Genius FaceCam 1000X 
+1 Webcam SWC-02 Full HD
+1 HW-131 Bảng mạch 3,3V 5V
+
+1 firebase
+
+1 PC server, 1 laptop server
+4 laptop thường (2 gaming 4060 và 3050, 2 mỏng nhẹ 2050 và Ixe)

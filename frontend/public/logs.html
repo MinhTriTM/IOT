@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>BTL_IOT - System Logs & Diagnostics</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+</head>
+<body class="bg-[#0f131c] text-[#dfe2ee] min-h-screen flex">
+<nav class="bg-[#181c24]/40 border-r border-[#00f2fe]/20 w-64 p-6 hidden lg:block font-mono text-sm">
+  <h1 class="text-xl font-bold text-[#6ff6ff]">BTL_IOT LOGS</h1>
+  <div class="mt-6 space-y-2">
+    <a class="block p-3 rounded hover:bg-[#262a33]" href="index.html">Telemetry Dashboard</a>
+    <a class="block p-3 rounded bg-[#00f2fe]/20 text-[#6ff6ff]" href="logs.html">System & Hardware Logs</a>
+  </div>
+</nav>
+
+<main class="flex-1 p-6 space-y-6">
+  <h2 class="text-2xl font-bold text-[#6ff6ff]">NHẬT KÝ HỆ THỐNG & CHẨN ĐOÁN SỰ CỐ PHẦN CỨNG (SYSTEM LOGS)</h2>
+
+  <div class="bg-[#181c24] p-6 rounded-xl border border-[#00f2fe]/30 font-mono text-xs space-y-2">
+    <div class="p-2 bg-slate-950 rounded text-emerald-400">[2026-07-24 01:45:00] [ESP32-S3 Master] ✅ CHECK ALL SUCCESS: Đã cắm đủ 3 Cảm biến & 5 LED!</div>
+    <div class="p-2 bg-slate-950 rounded text-cyan-400">[2026-07-24 01:40:00] [Servo 360] Đã nhận lệnh xoay cửa gió 90° thành công từ Firebase.</div>
+    <div class="p-2 bg-slate-950 rounded text-amber-400">[2026-07-24 01:35:00] [MQ-135] CO2 vượt 650 ppm -> Kích hoạt quạt thông gió.</div>
+    <div class="p-2 bg-slate-950 rounded text-emerald-400">[2026-07-24 01:30:00] [ESP8266 Satellite] Firebase Native REST API Sync OK (200 OK).</div>
+  </div>
+</main>
+</body>
+</html>

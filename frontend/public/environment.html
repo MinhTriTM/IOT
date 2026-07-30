@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>BTL_IOT - Environment Control Matrix</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                colors: {
+                    "surface-container": "#1c2028",
+                    "primary-container": "#00f2fe",
+                    "secondary-container": "#ff4a8d",
+                    "tertiary-container": "#67f4b7",
+                    "background": "#0f131c",
+                    "surface": "#0f131c",
+                    "surface-container-low": "#181c24",
+                    "on-surface": "#dfe2ee",
+                    "on-surface-variant": "#b9cacb",
+                    "primary-fixed": "#6ff6ff"
+                }
+            }
+        }
+    }
+</script>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex overflow-x-hidden">
+<nav class="bg-surface-container-low/40 backdrop-blur-2xl border-r border-primary-container/20 shadow-2xl h-screen w-64 fixed left-0 top-0 hidden lg:flex flex-col py-6 z-50">
+  <div class="px-6 pb-6 border-b border-surface-container-high mb-6">
+    <h1 class="font-headline-sm text-lg font-bold text-primary-fixed">BTL_IOT ENVIRONMENT</h1>
+    <p class="font-body-md text-xs text-on-surface-variant">Bio-Factors Control</p>
+  </div>
+  <div class="flex-1 px-4 space-y-2 font-mono text-sm">
+    <a class="text-on-surface-variant flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-surface-container-high/40" href="index.html"><span class="material-symbols-outlined">monitor_heart</span>Telemetry Dashboard</a>
+    <a class="bg-primary-container/20 text-primary-fixed border-r-4 border-primary-fixed flex items-center gap-3 px-4 py-3 rounded-lg" href="environment.html"><span class="material-symbols-outlined">thermostat</span>Environment Control</a>
+    <a class="text-on-surface-variant flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-surface-container-high/40" href="cctv.html"><span class="material-symbols-outlined">videocam</span>CCTV AI Vision</a>
+    <a class="text-on-surface-variant flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-surface-container-high/40" href="analytics.html"><span class="material-symbols-outlined">insights</span>Analytics & 72h AI</a>
+  </div>
+</nav>
+
+<main class="flex-1 lg:ml-64 flex flex-col min-h-screen p-6">
+  <header class="flex justify-between items-center pb-6 border-b border-primary-container/20">
+    <div>
+      <h2 class="text-2xl font-bold text-primary-fixed">QUẢN LÝ MÔI TRƯỜNG VI KHÍ HẬU (ENVIRONMENT MATRIX)</h2>
+      <p class="text-xs text-on-surface-variant font-mono">Điều chỉnh Nhiệt Độ, Độ Ẩm, CO2 và Ánh Sáng theo thời gian thực</p>
+    </div>
+    <span class="px-3 py-1 bg-tertiary-container/20 border border-tertiary-container text-tertiary-container font-mono text-xs rounded-full">● SYSTEM OPTIMAL</span>
+  </header>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+    <div class="bg-surface-container-low/40 p-6 rounded-xl border border-primary-container/30 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-bold text-primary-fixed flex items-center gap-2"><span class="material-symbols-outlined">device_thermostat</span>Nhiệt Độ Trại Nấm</h3>
+        <span class="text-2xl font-bold text-primary-container font-mono">24.5°C</span>
+      </div>
+      <p class="text-xs text-on-surface-variant font-mono">Target: 24.3°C • Tự động phun sương khi Nhiệt &gt; 31°C</p>
+      <input type="range" min="15" max="35" value="24" class="w-full h-2 bg-surface-container-high rounded cursor-pointer accent-primary-container">
+    </div>
+
+    <div class="bg-surface-container-low/40 p-6 rounded-xl border border-primary-container/30 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-bold text-primary-fixed flex items-center gap-2"><span class="material-symbols-outlined">water_drop</span>Độ Ẩm Không Khí</h3>
+        <span class="text-2xl font-bold text-primary-container font-mono">84.0%</span>
+      </div>
+      <p class="text-xs text-on-surface-variant font-mono">Target: 85.0% • Tự động kích hoạt Relay Phun Sương</p>
+      <input type="range" min="40" max="95" value="84" class="w-full h-2 bg-surface-container-high rounded cursor-pointer accent-primary-container">
+    </div>
+  </div>
+</main>
+</body>
+</html>
