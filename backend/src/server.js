@@ -5,12 +5,20 @@ require('dotenv').config();
 
 const { dbPool, executeQuery } = require('../config/db');
 const { rtdb } = require('../config/firebase');
+const {
+  requireApiKey, corsOptions, createRateLimiter,
+  validateTelemetry, validateServo, validateLed, validateAiPayload,
+} = require('./security');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+// SEC-380: mặc định chỉ bind localhost; đặt HOST=0.0.0.0 khi thật sự cần LAN
+// (khi đó bắt buộc đã đặt API_KEY và CORS_ORIGINS).
+const HOST = process.env.HOST || '127.0.0.1';
+const rateLimit = createRateLimiter();
 
-app.use(cors());
-app.use(express.json());
+app.use(cors(corsOptions())); // allowlist qua CORS_ORIGINS
+app.use(express.json({ limit: '16kb' }));
 
 // Phục vụ static file cho frontend dashboard
 app.use(express.static(path.join(__dirname, '../../frontend/public')));
@@ -67,7 +75,7 @@ app.get('/api/gardens', async (req, res) => {
 });
 
 // 2. POST /api/telemetry - GỬI VI KHÍ HẬU TỪ ESP32-S3 MASTER NODE
-app.post('/api/telemetry', async (req, res) => {
+app.post('/api/telemetry', requireApiKey, rateLimit, validateTelemetry, async (req, res) => {
   try {
     const { temperature, humidity, co2_ppm, light_lux, battery_pct, device_id } = req.body;
     const validDeviceId = await getValidDeviceId(device_id || 1);
@@ -104,7 +112,7 @@ app.post('/api/telemetry', async (req, res) => {
     return res.json({ success: true, message: 'Đã cập nhật Telemetry thành công' });
   } catch (error) {
     console.error('[Telemetry Error]:', error);
-    return res.status(500).json({ success: false, message: 'Lỗi ghi nhận Telemetry', error: error.message });
+    return res.status(500).json({ success: false, message: 'Lỗi ghi nhận Telemetry' });
   }
 });
 
@@ -131,7 +139,7 @@ app.get('/api/telemetry/latest', async (req, res) => {
         res.status(404).json({ error: 'No data found' });
       }
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      res.status(500).json({ error: 'Lỗi máy chủ nội bộ' });
     }
   } catch (error) {
     return res.json(latestTelemetry); // Trả cache dù lỗi DB
@@ -169,12 +177,12 @@ app.get('/api/telemetry/history', async (req, res) => {
     res.json(rows);
   } catch (err) {
     console.error('Error fetching history:', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Lỗi máy chủ nội bộ' });
   }
 });
 
 // 2d. POST /api/ai/growth - LOG KẾT QUẢ AI PHÂN TÍCH KÍCH THƯỚC NẤM (OLLAMA VISION)
-app.post('/api/ai/growth', async (req, res) => {
+app.post('/api/ai/growth', requireApiKey, rateLimit, validateAiPayload, async (req, res) => {
   try {
     const { device_id, mushroom_size, confidence, image_url } = req.body;
     const validDeviceId = await getValidDeviceId(device_id || 2);
@@ -201,7 +209,7 @@ app.post('/api/ai/growth', async (req, res) => {
     return res.json({ success: true, message: 'Đã lưu kết quả AI Growth' });
   } catch (error) {
     console.error('[AI Growth Error]:', error);
-    return res.status(500).json({ success: false, error: error.message });
+    return res.status(500).json({ success: false });
   }
 });
 
@@ -216,12 +224,12 @@ app.get('/api/ai/latest', async (req, res) => {
       res.status(404).json({ error: 'No data' });
     }
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    res.status(500).json({ error: 'Lỗi máy chủ nội bộ' });
   }
 });
 
 // 3. POST /api/ai-detection - LOG CẢNH BÁO MỐC NẤM TỪ JETSON ORIN NANO AI
-app.post('/api/ai-detection', async (req, res) => {
+app.post('/api/ai-detection', requireApiKey, rateLimit, validateAiPayload, async (req, res) => {
   try {
     const { disease_type, confidence_pct, confidence_score, bounding_box, camera_source, device_id } = req.body;
     const validDeviceId = await getValidDeviceId(device_id || 2);
@@ -254,7 +262,7 @@ app.post('/api/ai-detection', async (req, res) => {
     });
   } catch (error) {
     console.error('[AI Detection Error]:', error);
-    return res.status(500).json({ success: false, message: 'Lỗi đồng bộ hệ thống AI Detection', error: error.message });
+    return res.status(500).json({ success: false, message: 'Lỗi đồng bộ hệ thống AI Detection' });
   }
 });
 
@@ -268,7 +276,7 @@ let latestControl = {
 };
 
 // 4. POST /api/actuators/servo - ĐIỀU KHIỂN ĐỘNG CƠ SERVO SG90
-app.post('/api/actuators/servo', async (req, res) => {
+app.post('/api/actuators/servo', requireApiKey, rateLimit, validateServo, async (req, res) => {
   try {
     const { angle } = req.body;
     latestControl.servo_angle = angle;
@@ -278,12 +286,12 @@ app.post('/api/actuators/servo', async (req, res) => {
     }
     return res.json({ success: true, message: `Đã gửi lệnh chỉnh góc Servo SG90 thành ${angle}°` });
   } catch (error) {
-    return res.status(500).json({ success: false, error: error.message });
+    return res.status(500).json({ success: false });
   }
 });
 
 // 5. POST /api/actuators/led - ĐIỀU KHIỂN 5-LED CONSOLE RELAY
-app.post('/api/actuators/led', async (req, res) => {
+app.post('/api/actuators/led', requireApiKey, rateLimit, validateLed, async (req, res) => {
   try {
     const { led_index, status } = req.body; // status: true/false
     latestControl[`led_${led_index}`] = status ? 1 : 0;
@@ -293,7 +301,7 @@ app.post('/api/actuators/led', async (req, res) => {
     }
     return res.json({ success: true, message: `Đã gửi lệnh ${status ? 'BẬT' : 'TẮT'} LED ${led_index}` });
   } catch (error) {
-    return res.status(500).json({ success: false, error: error.message });
+    return res.status(500).json({ success: false });
   }
 });
 
@@ -304,9 +312,9 @@ app.get('/api/actuators/latest', (req, res) => {
 
 
 // Khởi chạy Express Server
-app.listen(PORT, () => {
+app.listen(PORT, HOST, () => {
   console.log(`\n=============================================================`);
-  console.log(` 🚀 BTL_IOT BACKEND SERVER STARTED ON PORT ${PORT}`);
+  console.log(` 🚀 BTL_IOT BACKEND SERVER STARTED ON ${HOST}:${PORT}`);
   console.log(` 👉 RESTful APIs: http://localhost:${PORT}/api/gardens`);
   console.log(` 👉 Realtime Sync: Firebase Realtime Database Active`);
   console.log(`=============================================================\n`);

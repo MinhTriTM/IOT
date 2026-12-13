@@ -16,6 +16,18 @@
 #include <BH1750.h>
 #include <FirebaseClient.h>
 
+// SEC-2026-12-14-378/379: secret nằm trong secrets.h (không commit, xem
+// secrets.h.example). Thiếu file thì dùng placeholder để vẫn biên dịch được.
+#if __has_include("secrets.h")
+#include "secrets.h"
+#else
+#define SECRET_WIFI_SSID "YOUR_WIFI_SSID"
+#define SECRET_WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
+#define SECRET_FIREBASE_LEGACY_TOKEN "YOUR_FIREBASE_LEGACY_TOKEN"
+#define SECRET_BACKEND_API_KEY "YOUR_BACKEND_API_KEY"
+#define SECRET_AP_PASSWORD "YOUR_AP_PASSWORD"
+#endif
+
 #define DHTPIN              4
 #define DHTTYPE             DHT11
 #define MQ135_PIN           5
@@ -80,7 +92,7 @@ void setup() {
   Wire.begin(I2C_SDA, I2C_SCL);
   lightMeter.begin(BH1750::CONTINUOUS_HIGH_RES_MODE, 0x23);
 
-  WiFi.begin("Hau 1", "12345678");
+  WiFi.begin(SECRET_WIFI_SSID, SECRET_WIFI_PASSWORD);
   int attempts = 0;
   while (WiFi.status() != WL_CONNECTED && attempts < 10) {
     delay(500); attempts++;
@@ -92,7 +104,7 @@ void setup() {
   } else {
     WiFiManager wm;
     wm.setConfigPortalTimeout(120);
-    wm.startConfigPortal("Mushroom_IoT_Config", "vanchido2026");
+    wm.startConfigPortal("Mushroom_IoT_Config", SECRET_AP_PASSWORD);
     wifiOk = true;
   }
 

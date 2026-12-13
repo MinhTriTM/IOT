@@ -37,7 +37,7 @@ def main():
                 "image_url": "/assets/sample_mushroom.jpg"
             }
             
-            response = requests.post(API_URL, json=payload, timeout=5)
+            response = requests.post(API_URL, json=payload, timeout=5, headers={"X-API-Key": os.environ.get("API_KEY", "")})
             if response.status_code == 200:
                 print(f"[PC Link] 🟢 Đã gửi log AI thành công tới Node.js Backend.")
             else:

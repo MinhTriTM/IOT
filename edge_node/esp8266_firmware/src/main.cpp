@@ -17,12 +17,25 @@
 #include <DHT.h>
 #include <Servo.h>
 
+// SEC-2026-12-14-378/379: secret nằm trong secrets.h (không commit, xem
+// secrets.h.example). Thiếu file thì dùng placeholder để vẫn biên dịch được.
+#if __has_include("secrets.h")
+#include "secrets.h"
+#else
+#define SECRET_WIFI_SSID "YOUR_WIFI_SSID"
+#define SECRET_WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
+#define SECRET_FIREBASE_LEGACY_TOKEN "YOUR_FIREBASE_LEGACY_TOKEN"
+#define SECRET_BACKEND_API_KEY "YOUR_BACKEND_API_KEY"
+#define SECRET_AP_PASSWORD "YOUR_AP_PASSWORD"
+#endif
+
 // 1. CẤU HÌNH THÔNG SỐ WI-FI & FIREBASE REALTIME DATABASE
-#define WIFI_SSID "Nha_Vom_Van_Chi_Do_5G"
-#define WIFI_PASSWORD "Vanchido2026@"
+#define WIFI_SSID SECRET_WIFI_SSID
+#define WIFI_PASSWORD SECRET_WIFI_PASSWORD
 
 #define FIREBASE_HOST "btl-iot-van-chi-do-default-rtdb.firebaseio.com"
-#define FIREBASE_AUTH "BTL_IOT_SECURE_AUTH_TOKEN_2026"
+// SEC-379: legacy token cũ đã lộ — thu hồi trên Firebase Console, chuyển sang Firebase Auth
+#define FIREBASE_AUTH SECRET_FIREBASE_LEGACY_TOKEN
 
 // 2. KHAI BÁO CHÂN PHẦN CỨNG ESP8266
 #define DHTPIN D4         // GPIO2: Chân dữ liệu DHT11

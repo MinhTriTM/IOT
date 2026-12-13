@@ -119,7 +119,7 @@ class EdgeAiInferenceEngine:
 
         # 1. Đẩy sang Backend Node.js API (Lưu MySQL XAMPP)
         try:
-            res = requests.post(BACKEND_API_URL, json=payload, timeout=3)
+            res = requests.post(BACKEND_API_URL, json=payload, timeout=3, headers={"X-API-Key": os.environ.get("API_KEY", "")})
             print(f"[Edge AI -> Backend API Status]: {res.status_code} - {res.text}")
         except Exception as e:
             print(f"[Edge AI -> Backend Error]: Không thể gửi tới Backend: {e}")
