@@ -17,6 +17,18 @@
 #include <Wire.h>
 #include <BH1750.h>
 
+// SEC-2026-12-14-378/379: secret nằm trong secrets.h (không commit, xem
+// secrets.h.example). Thiếu file thì dùng placeholder để vẫn biên dịch được.
+#if __has_include("secrets.h")
+#include "secrets.h"
+#else
+#define SECRET_WIFI_SSID "YOUR_WIFI_SSID"
+#define SECRET_WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
+#define SECRET_FIREBASE_LEGACY_TOKEN "YOUR_FIREBASE_LEGACY_TOKEN"
+#define SECRET_BACKEND_API_KEY "YOUR_BACKEND_API_KEY"
+#define SECRET_AP_PASSWORD "YOUR_AP_PASSWORD"
+#endif
+
 // ═══════════════════════════════════════════════
 // CẤU HÌNH CHÂN KẾT NỐI PHẦN CỨNG
 // ═══════════════════════════════════════════════
@@ -39,8 +51,8 @@
 // CẤU HÌNH WIFI & BACKEND API
 // ═══════════════════════════════════════════════
 // Thay đổi thông tin WiFi phù hợp với mạng của bạn
-const char* WIFI_SSID     = "Hau 1";
-const char* WIFI_PASS     = "12345678";
+const char* WIFI_SSID     = SECRET_WIFI_SSID;
+const char* WIFI_PASS     = SECRET_WIFI_PASSWORD;
 
 // IP máy tính chạy Backend (đã lấy từ ipconfig → WiFi LAN)
 // Nếu IP thay đổi, chạy lệnh: ipconfig | findstr "IPv4" để tìm lại
@@ -87,6 +99,7 @@ void pushDataToBackend() {
   HTTPClient http;
   http.begin(BACKEND_URL);
   http.addHeader("Content-Type", "application/json");
+  http.addHeader("X-API-Key", SECRET_BACKEND_API_KEY); // SEC-380: backend yêu cầu API key
 
   // Tạo JSON payload từ dữ liệu cảm biến thực
   String payload = "{";

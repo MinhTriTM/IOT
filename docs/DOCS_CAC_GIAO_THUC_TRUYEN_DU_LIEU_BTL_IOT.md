@@ -83,5 +83,5 @@ Hệ thống ESP32-S3 sử dụng thư viện tiêu chuẩn `HTTPClient.h` và `
 ---
 
 ### 3. Thuật Toán Wi-Fi 2 Tầng Auto Failover & Captive Portal
-1. **Tầng 1 (Auto Failover)**: Vi điều khiển tự động quét mảng 24+ SSID có sẵn từ `wifi.txt`. Nếu mất kết nối với mạng A, tự động chuyển sang mạng B trong 400ms mà không làm gián đoạn hệ thống.
-2. **Tầng 2 (Web Captive Portal)**: Nếu đi đến trang trại mới hoàn toàn không có Wi-Fi trong danh sách, ESP32-S3 tự phát Wi-Fi AP tên `Mushroom_IoT_Config` (Mật khẩu: `vanchido2026`). Trên điện thoại tự động nảy màn hình Web cho phép chọn tên Wi-Fi mới và lưu vào bộ nhớ Flash NVS.
+1. **Tầng 1 (Auto Failover)**: Vi điều khiển kết nối mạng Wi-Fi cấu hình trong `secrets.h` (file không commit, xem `secrets.h.example` cạnh firmware; `wifi.txt` đã bị gỡ khỏi repo vì chứa mật khẩu thật — SEC-2026-12-14-378).
+2. **Tầng 2 (Web Captive Portal)**: Nếu đi đến trang trại mới hoàn toàn không có Wi-Fi trong danh sách, ESP32-S3 tự phát Wi-Fi AP tên `Mushroom_IoT_Config` (Mật khẩu: đặt trong `secrets.h`, không ghi vào tài liệu/mã nguồn). Trên điện thoại tự động nảy màn hình Web cho phép chọn tên Wi-Fi mới và lưu vào bộ nhớ Flash NVS.

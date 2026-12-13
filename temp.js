@@ -84,7 +84,9 @@
       // ── Ưu tiên 2: Fallback Blynk Cloud API (nếu backend chưa có data) ──
       if (!data) {
         try {
-          const r2 = await fetch('https://sgp1.blynk.cloud/external/api/get?token=M78ca7qlWcPAOCoOzknaJGaHJMlGWcfa&V0&V1&V2&V3');
+          // Token Blynk không ghi cứng (đã lộ, cần xoay): đặt localStorage 'BLYNK_TOKEN'
+          const blynkToken = (typeof localStorage !== 'undefined' && localStorage.getItem('BLYNK_TOKEN')) || '';
+          const r2 = blynkToken ? await fetch('https://sgp1.blynk.cloud/external/api/get?token=' + encodeURIComponent(blynkToken) + '&V0&V1&V2&V3') : { ok: false };
           if (r2.ok) {
             const d2 = await r2.json();
             if (d2 && (d2.V0 !== undefined)) {

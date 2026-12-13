@@ -23,6 +23,18 @@
 #include <BH1750.h>                // BH1750 I2C GPIO 8/9
 #include <FirebaseClient.h>        // Firebase Realtime DB
 
+// SEC-2026-12-14-378/379: secret nằm trong secrets.h (không commit, xem
+// secrets.h.example). Thiếu file thì dùng placeholder để vẫn biên dịch được.
+#if __has_include("secrets.h")
+#include "secrets.h"
+#else
+#define SECRET_WIFI_SSID "YOUR_WIFI_SSID"
+#define SECRET_WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
+#define SECRET_FIREBASE_LEGACY_TOKEN "YOUR_FIREBASE_LEGACY_TOKEN"
+#define SECRET_BACKEND_API_KEY "YOUR_BACKEND_API_KEY"
+#define SECRET_AP_PASSWORD "YOUR_AP_PASSWORD"
+#endif
+
 // 1. PINOUT MẠCH ESP32-S3
 #define DHTPIN              4      // GPIO 4: DHT11 Data
 #define DHTTYPE             DHT11
@@ -39,33 +51,14 @@
 #define RGB_NEOPIXEL_PIN    48     // GPIO 48: Neopixel RGB Chẩn Đoán Sự Cố
 #define NUMPIXELS           1
 
-// 2. DANH SÁCH 18 MẠNG WI-FI THỰC TẾ (TẦNG 1 AUTO FAILOVER)
+// 2. MẠNG WI-FI (đọc từ secrets.h — không ghi cứng SSID/mật khẩu, SEC-378)
 struct WifiCredential {
   const char* ssid;
   const char* pass;
 };
 
 WifiCredential knownNetworks[] = {
-  {"Hau 1", "12345678"},
-  {"MinhTri_2.4", "13579@2468"},
-  {"MinhTri", "13579@2468"},
-  {"MinhTri_5G", "13579@2468"},
-  {"MinhTri_5GHz", "13579@2468"},
-  {"VIETTEL_7S3zASKs", "sQAb4tSK"},
-  {"MICHA_2.4G", "66666666"},
-  {"A1", "mknjbhvg"},
-  {"A00", "mknjbhbh"},
-  {"SSID3", "01061302"},
-  {"MINHTRI_SURFACE", "01061302"},
-  {"SSID2", "21071302"},
-  {"MIT", "1302@0106"},
-  {"Loading...", "NgocLinhKhoa020304"},
-  {"Kaito", "123456788"},
-  {"K2A", "mmmmmmmm"},
-  {"INTERNET", "88888888"},
-  {"H196a", "12345678"},
-  {"DThU BMCNTT", "bmcntt2020"},
-  {"Galaxy Note9", "@123123123"}
+  {SECRET_WIFI_SSID, SECRET_WIFI_PASSWORD}
 };
 const int knownNetworksCount = sizeof(knownNetworks) / sizeof(knownNetworks[0]);
 
@@ -192,7 +185,7 @@ void setupTwoTierWiFi() {
 
   WiFiManager wm;
   wm.setConfigPortalTimeout(180); // Chờ 3 phút
-  if (!wm.startConfigPortal("Mushroom_IoT_Config", "vanchido2026")) {
+  if (!wm.startConfigPortal("Mushroom_IoT_Config", SECRET_AP_PASSWORD)) {
     Serial.println("[Wi-Fi Tầng 2] Hết thời gian chờ Captive Portal. Khởi động lại!");
     ESP.restart();
   }

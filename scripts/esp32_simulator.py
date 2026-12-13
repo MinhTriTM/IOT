@@ -11,6 +11,7 @@ import random
 import json
 import urllib.request
 import math
+import os
 
 BACKEND_URL = "http://localhost:5000/api/telemetry"
 
@@ -57,7 +58,7 @@ def send_data(temp, hum, co2, lux):
     req = urllib.request.Request(
         BACKEND_URL,
         data=payload,
-        headers={"Content-Type": "application/json"},
+        headers={"Content-Type": "application/json", "X-API-Key": os.environ.get("API_KEY", "")},
         method="POST"
     )
 

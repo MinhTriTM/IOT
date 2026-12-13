@@ -1,21 +1,32 @@
 {
   "rules": {
+    ".read": "auth != null",
+    ".write": "auth != null",
     "telemetry": {
       "latest": {
-        ".read": true,
-        ".write": "auth != null || newData.hasChildren(['temperature', 'humidity', 'co2_ppm', 'light_lux'])"
+        ".read": "auth != null",
+        ".write": "auth != null && newData.hasChildren(['temperature', 'humidity', 'co2_ppm', 'light_lux'])",
+        ".validate": "newData.child('temperature').isNumber() && newData.child('humidity').isNumber() && newData.child('humidity').val() >= 0 && newData.child('humidity').val() <= 100 && newData.child('co2_ppm').isNumber() && newData.child('light_lux').isNumber()"
       },
       "history": {
-        ".read": true,
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "ai_growth": {
+        ".read": "auth != null",
         ".write": "auth != null"
       }
     },
     "actuators": {
-      ".read": true,
+      ".read": "auth != null",
       ".write": "auth != null"
     },
     "ai_alerts": {
-      ".read": true,
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "sensor_data": {
+      ".read": "auth != null",
       ".write": "auth != null"
     }
   }

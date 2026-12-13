@@ -1,7 +1,11 @@
 import time
+import os
 import requests
 
-BLYNK_TOKEN = "M78ca7qlWcPAOCoOzknaJGaHJMlGWcfa"
+# SEC-378/379: token cũ đã lộ trong repo public — thu hồi/xoay trên Blynk Console
+BLYNK_TOKEN = os.environ.get("BLYNK_TOKEN", "")
+if not BLYNK_TOKEN:
+    raise SystemExit("Thiếu biến môi trường BLYNK_TOKEN")
 BLYNK_API_URL = "https://sgp1.blynk.cloud/external/api/get"
 
 print("=========================================================")

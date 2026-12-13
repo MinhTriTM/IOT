@@ -9,3 +9,12 @@ venv/
 .venv/
 .next/
 firebase.exe
+
+# SEC-2026-12-14-378/379: không bao giờ commit secret
+wifi.txt
+secrets.h
+**/secrets.h
+*service-key*.json
+**/*service-key*.json
+.env.*
+!.env.example
